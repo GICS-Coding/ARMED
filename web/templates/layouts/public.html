@@ -1,0 +1,19 @@
+{{define "layout_public"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{if .Title}}{{.Title}} · ARMED{{else}}ARMED{{end}}</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "nav_public" .}}
+  <main class="container main">
+    {{template "flash" .}}
+    {{template "content" .}}
+  </main>
+  {{template "footer" .}}
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>{{end}}

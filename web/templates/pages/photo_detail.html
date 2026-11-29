@@ -1,0 +1,38 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">PHOTO</p>
+    <h1>照片 #{{if .Data}}{{.Data.PhotoID}}{{else}}—{{end}}</h1>
+  </div>
+  <span class="badge">待实现</span>
+</div>
+
+<div class="detail-grid">
+  <div class="photo-stage" data-boxes="[]">
+    <div class="photo-placeholder">
+      <p>原图与方框数据接入后显示</p>
+      <p class="muted">方框坐标按照片原始尺寸百分比存储，前端按渲染尺寸换算。</p>
+    </div>
+    <svg class="box-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+  <aside class="detail-side">
+    <h2>单品标注</h2>
+    <div class="empty-state empty-state-compact">
+      <p>暂无方框标注。</p>
+    </div>
+    <h2>来源卡</h2>
+    <div class="empty-state empty-state-compact">
+      <p>照片必须绑定来源卡后才会进入审核队列。</p>
+    </div>
+  </aside>
+</div>
+
+<section class="section">
+  <div class="section-heading">
+    <h2>方框叠加层</h2>
+    <span class="badge">基础设施</span>
+  </div>
+  <p class="muted">下方脚本已实现百分比坐标到 SVG 叠加层的换算，后续接入真实方框数据即可。</p>
+</section>
+<script src="/static/js/boxes.js" defer></script>
+{{end}}

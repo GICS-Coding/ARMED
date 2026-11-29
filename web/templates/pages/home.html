@@ -1,0 +1,42 @@
+{{define "content"}}
+<section class="hero">
+  <p class="eyebrow">FOREIGN MILITARY EQUIPMENT ARCHIVE</p>
+  <h1>真兵实拍，方框可考据</h1>
+  <p class="lead">ARMED 正在搭建中。当前版本为工程骨架：数据模型、账号体系、审核后台与图片存储接口已就位，业务功能将逐步上线。</p>
+  <div class="hero-actions">
+    <a class="btn" href="/search">浏览搜索</a>
+    <a class="btn btn-ghost" href="/login">登录</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <h2>最新照片</h2>
+    <span class="badge">待实现</span>
+  </div>
+  <div class="empty-state">
+    <p>照片流将在上传与审核流程上线后显示。</p>
+    <p class="muted">坚持：真兵实拍照优先 · 方框可考据 · 来源卡强制 · 修订留痕。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <h2>当前可用</h2>
+  </div>
+  <div class="card-grid">
+    <article class="card">
+      <h3>账号与权限</h3>
+      <p>JWT 登录、六级角色、后台角色门禁。</p>
+    </article>
+    <article class="card">
+      <h3>数据基础</h3>
+      <p>PostgreSQL 表结构、迁移脚本、全文与 JSONB 索引。</p>
+    </article>
+    <article class="card">
+      <h3>媒体接口</h3>
+      <p>本地磁盘存储抽象，按内容哈希分目录，原图不对外。</p>
+    </article>
+  </div>
+</section>
+{{end}}

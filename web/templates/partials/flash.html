@@ -1,0 +1,4 @@
+{{define "flash"}}
+{{if .Notice}}<div class="flash flash-notice" role="status">{{.Notice}}</div>{{end}}
+{{if .Error}}<div class="flash flash-error" role="alert">{{.Error}}</div>{{end}}
+{{end}}

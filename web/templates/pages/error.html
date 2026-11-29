@@ -1,0 +1,8 @@
+{{define "content"}}
+<section class="error-page">
+  <p class="eyebrow">ERROR</p>
+  <h1>{{if .Title}}{{.Title}}{{else}}出错了{{end}}</h1>
+  <p class="lead">{{if .Error}}{{.Error}}{{else}}请求无法完成。{{end}}</p>
+  <p><a class="btn" href="/">返回首页</a></p>
+</section>
+{{end}}
