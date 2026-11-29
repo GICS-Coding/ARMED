@@ -1,0 +1,22 @@
+# 构建产物
+/bin/
+/armed
+/armed.exe
+*.exe
+
+# 本地环境与密钥
+.env
+.env.local
+*.env.local
+
+# 媒体与日志
+/media/
+/logs/
+*.log
+
+# 测试与编辑器
+coverage.out
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
