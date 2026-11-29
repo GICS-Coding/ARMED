@@ -69,6 +69,11 @@ psql "postgres://armed:密码@127.0.0.1:5432/armed?sslmode=disable" -c 'select v
 go mod download                 # 依赖由 go.sum 锁定
 make test
 make build                      # 产出 bin/armed（linux/amd64，静态链接）
+
+# 若服务器未安装 make，可用等价命令：
+# go test ./...
+# CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o bin/armed ./cmd/armed
+
 sudo install -m 0755 bin/armed /opt/armed/armed
 
 sudo install -m 0644 deploy/armed.service /etc/systemd/system/armed.service
