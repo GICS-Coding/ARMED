@@ -1,0 +1,38 @@
+[Unit]
+Description=ARMED photo archive service
+Documentation=file:///opt/armed/docs/DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=armed
+Group=armed
+WorkingDirectory=/opt/armed
+EnvironmentFile=/etc/armed/armed.env
+ExecStartPre=/opt/armed/armed migrate up
+ExecStart=/opt/armed/armed serve
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+UMask=0027
+LimitNOFILE=65536
+
+# 安全加固
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+ReadWritePaths=/srv/armed/media
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

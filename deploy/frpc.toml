@@ -1,0 +1,26 @@
+# ME Frp 客户端配置模板（frp v0.52+ TOML 格式）
+# 取值以 ME Frp 控制台实际分配为准；token 仅保存在服务器本地，勿提交仓库。
+# 本代理只映射 Caddy 的本地端口，不直接暴露应用 8080。
+
+serverAddr = "REPLACE_ME.frp.example.com"
+serverPort = 7000
+
+auth.method = "token"
+auth.token = "REPLACE_ME_TOKEN"
+
+transport.tls.enable = true
+
+[[proxies]]
+name = "armed-web"
+type = "http"
+localIP = "127.0.0.1"
+localPort = 8081
+customDomains = ["REPLACE_ME.example.com"]
+
+# 若 ME Frp 只提供端口映射而非 HTTP 子域，可改用：
+# [[proxies]]
+# name = "armed-web-tcp"
+# type = "tcp"
+# localIP = "127.0.0.1"
+# localPort = 8081
+# remotePort = 12345
