@@ -69,7 +69,7 @@ cp .env.example .env
 # 编辑 .env：数据库连接串、JWT 密钥、初始管理员
 set -a && . ./.env && set +a
 
-go mod tidy            # 仓库不提交 go.sum，首次执行生成
+go mod download        # 依赖由 go.sum 锁定
 go run ./cmd/armed migrate up
 go run ./cmd/armed serve
 ```
@@ -133,7 +133,7 @@ armed version
 
 ## 注意
 
-- 仓库暂不提交 `go.sum`，首次构建需联网执行 `go mod tidy`。
+- 依赖由 `go.sum` 锁定；国内网络构建时可设置 `GOPROXY=https://goproxy.cn,direct`。
 - 初始管理员创建成功后，建议从环境变量中移除 `ARMED_ADMIN_EMAIL` 与 `ARMED_ADMIN_PASSWORD`（两者需同时移除）。
 - 本项目为私有项目，不配置远程仓库、不推送 GitHub。
 

@@ -2,9 +2,10 @@
 FROM golang:1.23-alpine AS build
 
 WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
 COPY . .
-# 仓库不提交 go.sum，首次构建时生成。
-RUN go mod tidy && CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/armed ./cmd/armed
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/armed ./cmd/armed
 
 FROM gcr.io/distroless/static-debian12:nonroot
 

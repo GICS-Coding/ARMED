@@ -1,0 +1,2 @@
+# 统一使用 LF，避免 Windows 检出后脚本/配置在 Linux 上失效
+* text=auto eol=lf

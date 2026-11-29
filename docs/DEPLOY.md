@@ -66,13 +66,19 @@ psql "postgres://armed:密码@127.0.0.1:5432/armed?sslmode=disable" -c 'select v
 
 ```bash
 # 在项目目录（如 /home/you/ARMED）
-go mod tidy                     # 首次生成 go.sum
+go mod download                 # 依赖由 go.sum 锁定
 make test
 make build                      # 产出 bin/armed（linux/amd64，静态链接）
 sudo install -m 0755 bin/armed /opt/armed/armed
 
 sudo install -m 0644 deploy/armed.service /etc/systemd/system/armed.service
 sudo install -m 0600 deploy/armed.env.example /etc/armed/armed.env
+```
+
+若服务器直连 Go 模块代理较慢，可在构建前设置国内镜像：
+
+```bash
+export GOPROXY=https://goproxy.cn,direct
 ```
 
 文档可选安装到服务器：
