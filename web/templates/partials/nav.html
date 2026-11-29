@@ -1,40 +1,7 @@
-{{define "nav_public"}}
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="/">
-      <span class="brand-mark">A</span>
-      <span>ARMED</span>
-    </a>
-    <nav class="main-nav" aria-label="主导航">
-      <a href="/" class="{{if eq .Section "home"}}active{{end}}">广场</a>
-      <a href="/search" class="{{if eq .Section "search"}}active{{end}}">搜索</a>
-      <a href="/favorites" class="{{if eq .Section "favorites"}}active{{end}}">收藏</a>
-      <a href="/upload" class="{{if eq .Section "upload"}}active{{end}}">上传</a>
-    </nav>
-    <div class="account">
-      {{if .User}}
-        {{if roleAtLeast "reviewer" .User.Role}}
-          <a class="btn btn-ghost" href="/admin">审核后台</a>
-        {{end}}
-        <span class="user-role">{{roleLabel .User.Role}}</span>
-        <form method="post" action="/logout" class="inline-form">
-          <button type="submit" class="btn btn-ghost">退出</button>
-        </form>
-      {{else}}
-        <a class="btn" href="/login">登录</a>
-      {{end}}
-    </div>
-  </div>
-</header>
-{{end}}
-
 {{define "nav_admin"}}
 <header class="site-header admin-header">
   <div class="container header-inner">
-    <a class="brand" href="/admin">
-      <span class="brand-mark">A</span>
-      <span>ARMED 审核后台</span>
-    </a>
+    <a class="brand" href="/admin">ARMED</a>
     <nav class="main-nav" aria-label="后台导航">
       <a href="/admin" class="{{if eq .Section "admin/dashboard"}}active{{end}}">概览</a>
       <a href="/admin/review" class="{{if eq .Section "admin/review"}}active{{end}}">审核队列</a>

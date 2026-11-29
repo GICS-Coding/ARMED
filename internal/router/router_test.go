@@ -74,7 +74,7 @@ func sessionCookie(t *testing.T, manager *auth.Manager, role auth.Role) *http.Co
 
 func TestPublicPages(t *testing.T) {
 	engine, _ := newTestEngine(t)
-	for _, path := range []string{"/", "/search", "/login", "/photos/1"} {
+	for _, path := range []string{"/", "/search", "/search?q=测试", "/plaza", "/login", "/photos/1"} {
 		w := perform(engine, http.MethodGet, path, nil, nil)
 		if w.Code != http.StatusOK {
 			t.Errorf("GET %s = %d，期望 200", path, w.Code)
@@ -99,6 +99,16 @@ func TestStaticAssets(t *testing.T) {
 	}
 	if w := perform(engine, http.MethodGet, "/favicon.ico", nil, nil); w.Code != http.StatusMovedPermanently {
 		t.Errorf("favicon 返回 %d，期望 301", w.Code)
+	}
+}
+
+func TestProtectedPagesRedirect(t *testing.T) {
+	engine, _ := newTestEngine(t)
+	for _, path := range []string{"/favorites", "/upload", "/edit", "/profile"} {
+		w := perform(engine, http.MethodGet, path, nil, nil)
+		if w.Code != http.StatusFound {
+			t.Errorf("未登录 GET %s 返回 %d，期望 302", path, w.Code)
+		}
 	}
 }
 

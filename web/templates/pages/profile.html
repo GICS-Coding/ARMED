@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1 class="page-title">用户信息</h1>
+{{with .Data}}
+<dl class="profile-list">
+  {{if .DisplayName}}<dt>名称</dt><dd>{{.DisplayName}}</dd>{{end}}
+  <dt>邮箱</dt><dd>{{.Email}}</dd>
+  <dt>角色</dt><dd>{{roleLabel .Role}}</dd>
+</dl>
+{{end}}
+<form method="post" action="/logout">
+  <button class="btn" type="submit">退出登录</button>
+</form>
+{{end}}

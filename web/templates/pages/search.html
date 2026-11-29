@@ -1,74 +1,13 @@
 {{define "content"}}
-<div class="page-head">
-  <div>
-    <p class="eyebrow">SEARCH</p>
-    <h1>多标签搜索</h1>
-  </div>
-  <span class="badge">待实现</span>
-</div>
-<p class="lead">搜索单品时返回“包含该单品的真兵实拍照”，不返回单品列表。以下筛选维度为骨架占位。</p>
-
-<form class="filter-form" method="get" action="/search">
-  <div class="field field-wide">
-    <label for="q">关键词</label>
-    <input id="q" name="q" type="search" placeholder="型号、制造商、场景……">
-  </div>
-  <div class="field">
-    <label for="country">国别</label>
-    <input id="country" name="country" type="text" placeholder="如 美国">
-  </div>
-  <div class="field">
-    <label for="service_branch">军种</label>
-    <input id="service_branch" name="service_branch" type="text" placeholder="如 陆军">
-  </div>
-  <div class="field">
-    <label for="era">年代</label>
-    <input id="era" name="era" type="text" placeholder="如 1990s">
-  </div>
-  <div class="field">
-    <label for="category">单品类别</label>
-    <input id="category" name="category" type="text" placeholder="如 头盔">
-  </div>
-  <div class="field">
-    <label for="authenticity">真伪属性</label>
-    <select id="authenticity" name="authenticity">
-      <option value="">不限</option>
-      <option value="genuine">公发正品</option>
-      <option value="commercial_version">商业版</option>
-      <option value="replica">复刻</option>
-      <option value="prop">重演道具</option>
-      <option value="unknown">未知</option>
-    </select>
-  </div>
-  <div class="field">
-    <label for="source_type">来源类型</label>
-    <select id="source_type" name="source_type">
-      <option value="">不限</option>
-      <option value="original">原创实拍</option>
-      <option value="public_repost">公开源转载</option>
-      <option value="collection">收藏品拍摄</option>
-      <option value="replica">重演复刻</option>
-    </select>
-  </div>
-  <div class="field">
-    <label for="trust_level">信任等级</label>
-    <select id="trust_level" name="trust_level">
-      <option value="">不限</option>
-      <option value="official">官方</option>
-      <option value="verified">已核验</option>
-      <option value="community">社区</option>
-      <option value="unknown">未知</option>
-    </select>
-  </div>
-  <div class="filter-actions">
-    <button class="btn" type="submit">搜索</button>
-  </div>
+<form class="search-form search-form-compact" action="/search" method="get" role="search">
+  <input class="search-input" type="search" name="q" value="{{if .Data}}{{.Data.Query}}{{end}}" placeholder="搜索" aria-label="搜索图库" autocomplete="off" autofocus>
+  <button class="search-submit" type="submit" aria-label="搜索">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5"></circle>
+      <path d="m16 16 4 4"></path>
+    </svg>
+  </button>
 </form>
 
-<section class="section">
-  <div class="empty-state">
-    <p>搜索功能尚未实现。</p>
-    <p class="muted">数据层已预留 tsvector 全文索引与 JSONB GIN 索引，待接入查询逻辑。</p>
-  </div>
-</section>
+{{template "photo_grid" .}}
 {{end}}

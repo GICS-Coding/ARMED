@@ -7,13 +7,28 @@
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body>
-  {{template "nav_public" .}}
-  <main class="container main">
+<body class="{{if eq .Section "home"}}body-home{{end}}">
+  <header class="site-header{{if eq .Section "home"}} site-header-home{{end}}">
+    <div class="container header-inner">
+      <a class="brand{{if eq .Section "home"}} brand-hero{{end}}" href="/">ARMED</a>
+      <div class="account">
+        {{if .User}}
+          <a class="account-icon" href="/profile" aria-label="用户信息">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5"></circle>
+              <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path>
+            </svg>
+          </a>
+        {{else}}
+          <a class="account-link" href="/login">登录</a>
+        {{end}}
+      </div>
+    </div>
+  </header>
+  <main class="container main{{if eq .Section "home"}} main-home{{end}}">
     {{template "flash" .}}
     {{template "content" .}}
   </main>
-  {{template "footer" .}}
   <script src="/static/js/app.js" defer></script>
 </body>
 </html>{{end}}

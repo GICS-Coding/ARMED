@@ -37,10 +37,13 @@ type pageSpec struct {
 var pageSpecs = map[string]pageSpec{
 	"home":            {layout: "layout_public", file: "pages/home.html"},
 	"search":          {layout: "layout_public", file: "pages/search.html"},
+	"plaza":           {layout: "layout_public", file: "pages/plaza.html"},
 	"photo_detail":    {layout: "layout_public", file: "pages/photo_detail.html"},
 	"login":           {layout: "layout_public", file: "pages/login.html"},
 	"favorites":       {layout: "layout_public", file: "pages/favorites.html"},
 	"upload":          {layout: "layout_public", file: "pages/upload.html"},
+	"edit":            {layout: "layout_public", file: "pages/edit.html"},
+	"profile":         {layout: "layout_public", file: "pages/profile.html"},
 	"error":           {layout: "layout_public", file: "pages/error.html"},
 	"admin/dashboard": {layout: "layout_admin", file: "admin/dashboard.html"},
 	"admin/review":    {layout: "layout_admin", file: "admin/review.html"},

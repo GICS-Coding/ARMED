@@ -1,0 +1,21 @@
+{{define "photo_grid"}}
+{{with .Data}}
+<div class="photo-grid">
+  {{range .Photos}}
+    <a class="photo-card" href="/photos/{{.ID}}">
+      {{if .ThumbURL}}
+        <img class="photo-thumb" src="{{.ThumbURL}}" alt="{{.Title}}" loading="lazy">
+      {{else}}
+        <span class="photo-thumb photo-thumb-empty"></span>
+      {{end}}
+      <span class="photo-meta">
+        <span class="photo-title">{{.Title}}</span>
+        <span class="photo-sub">{{.Country}}{{if .ServiceBranch}} · {{.ServiceBranch}}{{end}}{{if .Era}} · {{.Era}}{{end}}</span>
+      </span>
+    </a>
+  {{else}}
+    <p class="empty-note">暂无内容</p>
+  {{end}}
+</div>
+{{end}}
+{{end}}

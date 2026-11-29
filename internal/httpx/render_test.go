@@ -16,7 +16,7 @@ func TestRendererBuildsAllPages(t *testing.T) {
 	}
 
 	pages := []string{
-		"home", "search", "photo_detail", "login", "favorites", "upload", "error",
+		"home", "search", "plaza", "photo_detail", "login", "favorites", "upload", "edit", "profile", "error",
 		"admin/dashboard", "admin/review", "admin/photos", "admin/items",
 		"admin/sources", "admin/users", "admin/ads",
 	}

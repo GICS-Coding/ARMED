@@ -1,42 +1,50 @@
 {{define "content"}}
-<section class="hero">
-  <p class="eyebrow">FOREIGN MILITARY EQUIPMENT ARCHIVE</p>
-  <h1>真兵实拍，方框可考据</h1>
-  <p class="lead">ARMED 正在搭建中。当前版本为工程骨架：数据模型、账号体系、审核后台与图片存储接口已就位，业务功能将逐步上线。</p>
-  <div class="hero-actions">
-    <a class="btn" href="/search">浏览搜索</a>
-    <a class="btn btn-ghost" href="/login">登录</a>
-  </div>
-</section>
+<form class="search-form" action="/search" method="get" role="search">
+  <input class="search-input" type="search" name="q" placeholder="搜索" aria-label="搜索图库" autocomplete="off" autofocus>
+  <button class="search-submit" type="submit" aria-label="搜索">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5"></circle>
+      <path d="m16 16 4 4"></path>
+    </svg>
+  </button>
+</form>
 
-<section class="section">
-  <div class="section-heading">
-    <h2>最新照片</h2>
-    <span class="badge">待实现</span>
-  </div>
-  <div class="empty-state">
-    <p>照片流将在上传与审核流程上线后显示。</p>
-    <p class="muted">坚持：真兵实拍照优先 · 方框可考据 · 来源卡强制 · 修订留痕。</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="section-heading">
-    <h2>当前可用</h2>
-  </div>
-  <div class="card-grid">
-    <article class="card">
-      <h3>账号与权限</h3>
-      <p>JWT 登录、六级角色、后台角色门禁。</p>
-    </article>
-    <article class="card">
-      <h3>数据基础</h3>
-      <p>PostgreSQL 表结构、迁移脚本、全文与 JSONB 索引。</p>
-    </article>
-    <article class="card">
-      <h3>媒体接口</h3>
-      <p>本地磁盘存储抽象，按内容哈希分目录，原图不对外。</p>
-    </article>
-  </div>
-</section>
+<nav class="action-grid" aria-label="功能入口">
+  <a class="action-card" href="/favorites">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 4h12v16l-6-4-6 4V4z"></path>
+    </svg>
+    <span>收藏夹</span>
+  </a>
+  <a class="action-card" href="/plaza">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="4" width="6" height="6" rx="1"></rect>
+      <rect x="14" y="4" width="6" height="6" rx="1"></rect>
+      <rect x="4" y="14" width="6" height="6" rx="1"></rect>
+      <rect x="14" y="14" width="6" height="6" rx="1"></rect>
+    </svg>
+    <span>广场</span>
+  </a>
+  <a class="action-card" href="/upload">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 16V4"></path>
+      <path d="m7 9 5-5 5 5"></path>
+      <path d="M4 20h16"></path>
+    </svg>
+    <span>上传</span>
+  </a>
+  <a class="action-card" href="/edit">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 20h4L20 8l-4-4L4 16v4z"></path>
+    </svg>
+    <span>编辑</span>
+  </a>
+  <a class="action-card" href="/profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="3.5"></circle>
+      <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path>
+    </svg>
+    <span>用户信息</span>
+  </a>
+</nav>
 {{end}}

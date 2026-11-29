@@ -1,9 +1,7 @@
 {{define "content"}}
 <div class="auth-wrap">
   <section class="auth-card">
-    <p class="eyebrow">SIGN IN</p>
-    <h1>登录 ARMED</h1>
-    <p class="muted">使用管理员或已授权账号登录。注册与找回密码功能待实现。</p>
+    <h1 class="page-title">登录</h1>
     <form method="post" action="/login" class="auth-form">
       <input type="hidden" name="next" value="{{if .Data}}{{.Data.Next}}{{end}}">
       <div class="field">
@@ -16,7 +14,6 @@
       </div>
       <button class="btn btn-block" type="submit">登录</button>
     </form>
-    <p class="muted small">初始管理员由服务器环境变量在首次启动时创建。</p>
   </section>
 </div>
 {{end}}
