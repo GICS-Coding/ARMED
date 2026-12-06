@@ -1,0 +1,64 @@
+{{define "content"}}
+{{with .Data}}{{with .Collection}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">COLLECTIONS</p>
+    <h1>编辑专题：{{.Title}}</h1>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="/collections/{{.ID}}">前台查看</a>
+    <a class="btn btn-ghost" href="/admin/collections">返回列表</a>
+  </div>
+</div>
+
+<section class="form-section">
+  <h2>专题信息</h2>
+  <form class="auth-form" method="post" action="/admin/collections/{{.ID}}">
+    <div class="form-grid">
+      <div class="field"><label for="title">标题</label><input id="title" name="title" value="{{.Title}}" maxlength="255" required></div>
+      <div class="field field-wide"><label for="description">描述</label><input id="description" name="description" value="{{.Description}}" maxlength="5000"></div>
+    </div>
+    <button class="btn" type="submit">保存</button>
+  </form>
+</section>
+
+<section class="form-section">
+  <h2>收录照片</h2>
+  <form class="auth-form" method="post" action="/admin/collections/{{.ID}}/photos">
+    <div class="form-grid">
+      <div class="field"><label for="photo_id">照片编号</label><input id="photo_id" name="photo_id" type="number" min="1" required></div>
+      <div class="field" style="align-self:end"><button class="btn" type="submit">收录</button></div>
+    </div>
+    <p class="muted small">只能收录已发布照片；编号可在照片库查看。</p>
+  </form>
+
+  {{with $.Data.Photos}}
+  {{if .}}
+  <div class="photo-grid">
+    {{range .}}
+    <article class="edit-card">
+      <a class="photo-card" href="/photos/{{.ID}}">
+        {{if .ThumbURL}}<img class="photo-thumb" src="{{.ThumbURL}}" alt="{{.Title}}" loading="lazy">{{else}}<span class="photo-thumb photo-thumb-empty"></span>{{end}}
+        <span class="photo-meta"><span class="photo-title">{{.Title}}</span><span class="photo-sub">#{{.ID}}</span></span>
+      </a>
+      <form method="post" action="/admin/collections/{{$.Data.Collection.ID}}/photos/remove" data-confirm="确定从专题移出这张照片？">
+        <input type="hidden" name="photo_id" value="{{.ID}}">
+        <button class="btn btn-ghost btn-small" type="submit">移出</button>
+      </form>
+    </article>
+    {{end}}
+  </div>
+  {{else}}
+  <p class="empty-note">专题内还没有照片</p>
+  {{end}}
+  {{end}}
+</section>
+
+<section class="form-section">
+  <h2>危险操作</h2>
+  <form method="post" action="/admin/collections/{{.ID}}/delete" data-confirm="确定删除这个专题？此操作不可撤销。">
+    <button class="btn btn-ghost" type="submit">删除专题</button>
+  </form>
+</section>
+{{end}}{{end}}
+{{end}}

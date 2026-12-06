@@ -1,4 +1,65 @@
 {{define "content"}}
-<h1 class="page-title">上传</h1>
-<p class="empty-note">功能开发中</p>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">上传照片</h1>
+    <p class="photo-info">照片必须绑定来源卡；提交后进入人工审核，审核通过才会发布。</p>
+  </div>
+</div>
+
+{{with .Data}}{{with .Form}}
+<form class="auth-form upload-form" method="post" action="/upload" enctype="multipart/form-data">
+  <section class="form-section">
+    <h2>图片</h2>
+    <div class="field">
+      <label for="image">照片文件（JPEG / PNG，最大 12 MiB）</label>
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png" required>
+      <p class="muted small">上传时自动剥离 EXIF，并生成缩略图与中图。</p>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <h2>照片信息</h2>
+    <div class="form-grid">
+      <div class="field field-wide"><label for="title">标题</label><input id="title" name="title" value="{{.Title}}" maxlength="255" required></div>
+      <div class="field"><label for="country">国别</label><input id="country" name="country" value="{{.Country}}" maxlength="100"></div>
+      <div class="field"><label for="service_branch">军种</label><input id="service_branch" name="service_branch" value="{{.ServiceBranch}}" maxlength="100"></div>
+      <div class="field"><label for="era">年代</label><input id="era" name="era" value="{{.Era}}" maxlength="100" placeholder="如 1990s"></div>
+      <div class="field"><label for="scene">场景</label><input id="scene" name="scene" value="{{.Scene}}" maxlength="100"></div>
+      <div class="field">
+        <label for="trust_level">信任等级</label>
+        <select id="trust_level" name="trust_level">
+          <option value="unknown" {{if eq .TrustLevel "unknown"}}selected{{end}}>未知</option>
+          <option value="community" {{if eq .TrustLevel "community"}}selected{{end}}>社区</option>
+          <option value="verified" {{if eq .TrustLevel "verified"}}selected{{end}}>已核验</option>
+          <option value="official" {{if eq .TrustLevel "official"}}selected{{end}}>官方</option>
+        </select>
+      </div>
+      <div class="field field-wide"><label for="description">描述</label><textarea id="description" name="description" rows="4" maxlength="5000">{{.Description}}</textarea></div>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <h2>来源卡</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="source_type">来源类型</label>
+        <select id="source_type" name="source_type">
+          <option value="original" {{if eq .SourceType "original"}}selected{{end}}>原创实拍</option>
+          <option value="public_repost" {{if eq .SourceType "public_repost"}}selected{{end}}>公开源转载</option>
+          <option value="collection" {{if eq .SourceType "collection"}}selected{{end}}>收藏品拍摄</option>
+          <option value="replica" {{if eq .SourceType "replica"}}selected{{end}}>重演复刻</option>
+        </select>
+      </div>
+      <div class="field"><label for="source_title">来源标题</label><input id="source_title" name="source_title" value="{{.SourceTitle}}" maxlength="100" required></div>
+      <div class="field field-wide"><label for="source_url">原始链接</label><input id="source_url" name="source_url" type="url" value="{{.SourceURL}}" placeholder="https://"></div>
+      <div class="field field-wide"><label for="source_statement">来源声明</label><textarea id="source_statement" name="source_statement" rows="3" maxlength="5000">{{.SourceStatement}}</textarea></div>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button class="btn" type="submit">提交审核</button>
+    <a class="btn btn-ghost" href="/plaza">取消</a>
+  </div>
+</form>
+{{end}}{{end}}
 {{end}}

@@ -1,0 +1,31 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">DOWNLOADS</p>
+    <h1>下载记录</h1>
+    <p class="lead">免费用户带水印下载与方框导出的行为记录。</p>
+  </div>
+</div>
+
+{{with .Data}}{{with .Rows}}
+{{if .}}
+<table class="data-table">
+  <thead><tr><th>编号</th><th>照片</th><th>用户</th><th>类型</th><th>IP</th><th>时间</th></tr></thead>
+  <tbody>
+  {{range .}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td><a href="/photos/{{.PhotoID}}">{{dash .PhotoTitle}}</a></td>
+      <td>{{dash .UserEmail}}</td>
+      <td>{{.Kind}}</td>
+      <td class="mono">{{dash .IP}}</td>
+      <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p class="empty-note">暂无下载记录</p>
+{{end}}
+{{end}}{{end}}
+{{end}}

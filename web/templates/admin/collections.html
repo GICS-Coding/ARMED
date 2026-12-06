@@ -1,0 +1,43 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">COLLECTIONS</p>
+    <h1>专题管理</h1>
+    <p class="lead">专题只收录已发布照片，用于广场策展。</p>
+  </div>
+  <a class="btn btn-ghost" href="/collections">查看前台</a>
+</div>
+
+<section class="form-section">
+  <h2>新建专题</h2>
+  <form class="auth-form" method="post" action="/admin/collections">
+    <div class="form-grid">
+      <div class="field"><label for="title">标题</label><input id="title" name="title" maxlength="255" required></div>
+      <div class="field field-wide"><label for="description">描述</label><input id="description" name="description" maxlength="5000"></div>
+    </div>
+    <button class="btn" type="submit">创建专题</button>
+  </form>
+</section>
+
+{{with .Data}}{{with .Collections}}
+{{if .}}
+<table class="data-table">
+  <thead><tr><th></th><th>编号</th><th>标题</th><th>照片数</th><th>描述</th><th></th></tr></thead>
+  <tbody>
+  {{range .}}
+    <tr>
+      <td>{{if .CoverURL}}<img class="table-thumb" src="{{.CoverURL}}" alt="">{{end}}</td>
+      <td>{{.ID}}</td>
+      <td>{{.Title}}</td>
+      <td>{{.PhotoCount}}</td>
+      <td>{{dash .Description}}</td>
+      <td><a class="btn btn-ghost btn-small" href="/admin/collections/{{.ID}}">编辑</a></td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p class="empty-note">暂无专题</p>
+{{end}}
+{{end}}{{end}}
+{{end}}

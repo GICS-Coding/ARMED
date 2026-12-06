@@ -1,0 +1,12 @@
+{{define "content"}}
+{{with .Data}}{{with .Collection}}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{.Title}}</h1>
+    {{if .Description}}<p class="photo-info">{{.Description}}</p>{{end}}
+  </div>
+  <a class="btn btn-ghost" href="/collections">全部专题</a>
+</div>
+{{end}}{{end}}
+{{with .Data}}{{template "photo_grid" .Photos}}{{end}}
+{{end}}

@@ -32,9 +32,18 @@ func SecurityHeaders() gin.HandlerFunc {
 
 // BodyLimit 限制请求体大小。
 func BodyLimit(maxBytes int64) gin.HandlerFunc {
+	return BodyLimitWithUpload(maxBytes, maxBytes)
+}
+
+// BodyLimitWithUpload 对上传接口使用更大的请求体上限。
+func BodyLimitWithUpload(maxBytes, uploadMaxBytes int64) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if c.Request.Body != nil {
-			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBytes)
+			limit := maxBytes
+			if c.Request.URL.Path == "/upload" {
+				limit = uploadMaxBytes
+			}
+			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
 		}
 		c.Next()
 	}

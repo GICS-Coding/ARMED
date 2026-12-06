@@ -3,21 +3,66 @@
   <div>
     <p class="eyebrow">ADS</p>
     <h1>广告管理</h1>
+    <p class="lead">广告独立审核流：资质、落地页、标识、到期下架。广告不进入方框标注层与来源卡区域。</p>
   </div>
-  <span class="badge">仅管理员</span>
-</div>
-<p class="lead">广告独立审核流：资质、落地页、标识、到期下架。广告不得进入方框标注层与来源卡区域。</p>
-
-<div class="toolbar">
-  <button class="btn" type="button" disabled>新增广告</button>
 </div>
 
+<section class="form-section">
+  <h2>新增广告</h2>
+  <form class="auth-form" method="post" action="/admin/ads">
+    <div class="form-grid">
+      <div class="field"><label for="advertiser">广告主</label><input id="advertiser" name="advertiser" maxlength="255" required></div>
+      <div class="field"><label for="qualification">资质说明</label><input id="qualification" name="qualification" maxlength="255"></div>
+      <div class="field field-wide"><label for="landing_url">落地页</label><input id="landing_url" name="landing_url" type="url" required placeholder="https://"></div>
+      <div class="field">
+        <label for="placement">位置</label>
+        <select id="placement" name="placement"><option value="plaza">广场</option></select>
+      </div>
+      <div class="field"><label for="starts_at">开始时间</label><input id="starts_at" name="starts_at" type="datetime-local"></div>
+      <div class="field"><label for="ends_at">结束时间</label><input id="ends_at" name="ends_at" type="datetime-local"></div>
+    </div>
+    <button class="btn" type="submit">创建广告</button>
+  </form>
+</section>
+
+{{with .Data}}{{with .Ads}}
+{{if .}}
 <table class="data-table">
-  <thead>
-    <tr><th>编号</th><th>广告主</th><th>位置</th><th>落地页</th><th>状态</th><th>起止时间</th></tr>
-  </thead>
+  <thead><tr><th>编号</th><th>广告主</th><th>位置</th><th>落地页</th><th>状态</th><th>起止时间</th><th>操作</th></tr></thead>
   <tbody>
-    <tr class="empty-row"><td colspan="6">暂无广告 · 功能待实现</td></tr>
+  {{range .}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.Advertiser}}{{if .Qualification}}<br><span class="muted small">{{.Qualification}}</span>{{end}}</td>
+      <td>{{.Placement}}</td>
+      <td><a href="{{.LandingURL}}" target="_blank" rel="noopener">{{.LandingURL}}</a></td>
+      <td><span class="photo-status photo-status-{{if eq .Status "approved"}}approved{{else if eq .Status "pending"}}pending{{else}}rejected{{end}}">
+        {{if eq .Status "approved"}}已通过{{else if eq .Status "pending"}}待审核{{else if eq .Status "rejected"}}已驳回{{else}}已下架{{end}}
+      </span></td>
+      <td>{{if .StartsAt}}{{.StartsAt.Format "2006-01-02"}}{{else}}—{{end}} ~ {{if .EndsAt}}{{.EndsAt.Format "2006-01-02"}}{{else}}—{{end}}</td>
+      <td class="admin-actions">
+        {{if ne .Status "approved"}}
+        <form method="post" action="/admin/ads/{{.ID}}/status" class="inline-form">
+          <input type="hidden" name="status" value="approved"><button class="btn btn-small" type="submit">通过</button>
+        </form>
+        {{end}}
+        {{if eq .Status "pending"}}
+        <form method="post" action="/admin/ads/{{.ID}}/status" class="inline-form">
+          <input type="hidden" name="status" value="rejected"><button class="btn btn-ghost btn-small" type="submit">驳回</button>
+        </form>
+        {{end}}
+        {{if eq .Status "approved"}}
+        <form method="post" action="/admin/ads/{{.ID}}/status" class="inline-form">
+          <input type="hidden" name="status" value="expired"><button class="btn btn-ghost btn-small" type="submit">下架</button>
+        </form>
+        {{end}}
+      </td>
+    </tr>
+  {{end}}
   </tbody>
 </table>
+{{else}}
+<p class="empty-note">暂无广告</p>
+{{end}}
+{{end}}{{end}}
 {{end}}

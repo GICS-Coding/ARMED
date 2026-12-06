@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/GICS-Coding/armed/internal/auth"
 	"github.com/GICS-Coding/armed/internal/config"
@@ -65,12 +66,14 @@ func New(d Deps) (*gin.Engine, error) {
 	r.Use(gin.Recovery())
 	r.Use(httpx.AccessLog(d.Log))
 	r.Use(httpx.SecurityHeaders())
-	r.Use(httpx.BodyLimit(d.Config.MaxBodyBytes))
+	r.Use(httpx.BodyLimitWithUpload(d.Config.MaxBodyBytes, d.Config.MaxUploadBytes))
 	r.Use(httpx.OriginCheck(d.Config.BaseURL))
+	r.Use(auth.Optional(d.Auth))
 	r.HandleMethodNotAllowed = true
 
 	app := &App{Deps: d}
 	app.registerStatic(r, staticFS)
+	app.registerMedia(r)
 	app.registerPublic(r)
 	app.registerAdmin(r)
 	app.registerAPI(r)
@@ -102,6 +105,34 @@ func (a *App) registerStatic(r *gin.Engine, staticFS fs.FS) {
 	r.GET("/favicon.ico", func(c *gin.Context) {
 		c.Redirect(http.StatusMovedPermanently, "/static/favicon.svg")
 	})
+}
+
+// registerMedia 在应用内直出缩略图与中图，便于无 Caddy 的本地开发；
+// 生产环境可由反向代理优先接管 /media。原图目录始终不暴露。
+func (a *App) registerMedia(r *gin.Engine) {
+	prefix := a.Config.MediaURLPrefix
+	if prefix == "" || prefix == "/" || a.Media == nil {
+		return
+	}
+	r.GET(prefix+"/*filepath", a.serveMedia)
+	r.HEAD(prefix+"/*filepath", a.serveMedia)
+}
+
+func (a *App) serveMedia(c *gin.Context) {
+	rel := strings.TrimPrefix(c.Param("filepath"), "/")
+	parts := strings.SplitN(rel, "/", 2)
+	if len(parts) != 2 || (parts[0] != "thumbs" && parts[0] != "medium") {
+		c.Status(http.StatusNotFound)
+		return
+	}
+	f, err := a.Media.Open(c.Request.Context(), rel)
+	if err != nil {
+		c.Status(http.StatusNotFound)
+		return
+	}
+	defer f.Close()
+	c.Header("Cache-Control", "public, max-age=86400")
+	http.ServeContent(c.Writer, c.Request, parts[1], time.Time{}, f)
 }
 
 func (a *App) notFound(c *gin.Context) {

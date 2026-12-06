@@ -3,21 +3,49 @@
   <div>
     <p class="eyebrow">SOURCES</p>
     <h1>来源卡</h1>
+    <p class="lead">原创实拍 / 公开源转载 / 收藏品拍摄 / 重演复刻。无来源卡的照片不能进入审核队列。</p>
   </div>
-  <span class="badge">待实现</span>
-</div>
-<p class="lead">来源类型：原创实拍 / 公开源转载 / 收藏品拍摄 / 重演复刻。无来源卡的快照不得进入审核队列。</p>
-
-<div class="toolbar">
-  <button class="btn" type="button" disabled>新增来源卡</button>
 </div>
 
+<section class="form-section">
+  <h2>新增来源卡</h2>
+  <form class="auth-form" method="post" action="/admin/sources">
+    <div class="form-grid">
+      <div class="field">
+        <label for="source_type">来源类型</label>
+        <select id="source_type" name="source_type">
+          <option value="original">原创实拍</option>
+          <option value="public_repost">公开源转载</option>
+          <option value="collection">收藏品拍摄</option>
+          <option value="replica">重演复刻</option>
+        </select>
+      </div>
+      <div class="field"><label for="title">标题</label><input id="title" name="title" maxlength="255" required></div>
+      <div class="field field-wide"><label for="url">原始链接</label><input id="url" name="url" type="url" placeholder="https://"></div>
+      <div class="field field-wide"><label for="statement">声明</label><textarea id="statement" name="statement" rows="3" maxlength="5000"></textarea></div>
+    </div>
+    <button class="btn" type="submit">创建来源卡</button>
+  </form>
+</section>
+
+{{with .Data}}{{with .Sources}}
+{{if .}}
 <table class="data-table">
-  <thead>
-    <tr><th>编号</th><th>标题</th><th>来源类型</th><th>原始链接</th><th>创建人</th><th>创建时间</th></tr>
-  </thead>
+  <thead><tr><th>编号</th><th>标题</th><th>类型</th><th>原始链接</th><th>创建时间</th></tr></thead>
   <tbody>
-    <tr class="empty-row"><td colspan="6">暂无来源卡 · 功能待实现</td></tr>
+  {{range .}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.Title}}</td>
+      <td>{{sourceTypeLabel .SourceType}}</td>
+      <td>{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener">链接</a>{{else}}—{{end}}</td>
+      <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+    </tr>
+  {{end}}
   </tbody>
 </table>
+{{else}}
+<p class="empty-note">暂无来源卡</p>
+{{end}}
+{{end}}{{end}}
 {{end}}

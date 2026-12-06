@@ -34,6 +34,7 @@ func newTestEngine(t *testing.T) (*gin.Engine, *auth.Manager) {
 		BaseURL:        base,
 		TrustedProxies: []string{"127.0.0.1"},
 		MaxBodyBytes:   1 << 20,
+		MaxUploadBytes: 16 << 20,
 		Dev:            false,
 		JWTTTL:         time.Hour,
 	}
@@ -74,7 +75,7 @@ func sessionCookie(t *testing.T, manager *auth.Manager, role auth.Role) *http.Co
 
 func TestPublicPages(t *testing.T) {
 	engine, _ := newTestEngine(t)
-	for _, path := range []string{"/", "/search", "/search?q=测试", "/plaza", "/login", "/photos/1"} {
+	for _, path := range []string{"/", "/search", "/search?q=测试", "/plaza", "/collections", "/login", "/photos/1"} {
 		w := perform(engine, http.MethodGet, path, nil, nil)
 		if w.Code != http.StatusOK {
 			t.Errorf("GET %s = %d，期望 200", path, w.Code)

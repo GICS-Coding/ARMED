@@ -153,6 +153,8 @@ curl -sSI http://127.0.0.1:8080/login | head
 
 ## 8. 安装与配置 Caddy
 
+> 本机当前实际采用 nginx + 本地自签证书（不使用 Caddy），证书路径、信任与续期见 [TLS-LOCAL.md](TLS-LOCAL.md)。
+
 安装 Caddy（示例为官方源，亦可使用发行版包）：
 
 ```bash

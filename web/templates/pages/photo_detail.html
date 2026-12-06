@@ -1,17 +1,152 @@
 {{define "content"}}
-<h1 class="page-title">照片 #{{if .Data}}{{.Data.PhotoID}}{{else}}—{{end}}</h1>
-
-<div class="detail-grid">
-  <div class="photo-stage" data-boxes="[]">
-    <span class="photo-thumb-empty"></span>
-    <svg class="box-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+{{if .Data}}
+  {{with .Data.View}}
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">{{.Photo.Title}}</h1>
+      <p class="photo-info">
+        {{.Photo.Country}}{{if .Photo.ServiceBranch}} · {{.Photo.ServiceBranch}}{{end}}{{if .Photo.Era}} · {{.Photo.Era}}{{end}}
+        · {{trustLabel .Photo.TrustLevel}}
+        {{if .Photo.Featured}} · <span class="photo-status photo-status-approved">编辑精选</span>{{end}}
+        {{if ne .Photo.ReviewStatus "approved"}} · <span class="photo-status photo-status-{{.Photo.ReviewStatus}}">{{reviewLabel .Photo.ReviewStatus}}</span>{{end}}
+      </p>
+    </div>
+    <div class="page-actions">
+      {{if .Boxes}}
+      <button class="btn btn-ghost btn-small" type="button" data-box-toggle>隐藏方框</button>
+      <button class="btn btn-ghost btn-small" type="button" data-box-filter-pending>仅待考据</button>
+      {{end}}
+      {{if .CanEdit}}<a class="btn btn-ghost" href="/edit/{{.Photo.ID}}">编辑</a>{{end}}
+      {{if .CanReview}}<a class="btn btn-ghost" href="/admin/photos?status=pending">审核后台</a>{{end}}
+    </div>
   </div>
-  <aside class="detail-side">
-    <h2>单品</h2>
-    <p class="empty-note">暂无内容</p>
-    <h2>来源</h2>
-    <p class="empty-note">暂无内容</p>
-  </aside>
-</div>
-<script src="/static/js/boxes.js" defer></script>
+
+  <div class="detail-grid">
+    <div class="photo-stage" data-boxes="{{.BoxesJSON}}">
+      {{if .MediumURL}}
+        <img class="detail-photo" src="{{.MediumURL}}" alt="{{.Photo.Title}}">
+      {{else}}
+        <span class="photo-thumb-empty"></span>
+      {{end}}
+      <svg class="box-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+
+    <aside class="detail-side">
+      <section class="side-section">
+        <h2>照片信息</h2>
+        <dl class="meta-list">
+          <dt>方框</dt><dd>{{len .Boxes}} 个（待考据 {{.PendingBoxes}}）</dd>
+          <dt>尺寸</dt><dd>{{.Photo.OriginalWidth}} × {{.Photo.OriginalHeight}}</dd>
+          <dt>上传者</dt><dd>{{if .Uploader}}{{if .Uploader.DisplayName}}{{.Uploader.DisplayName}}{{else}}{{.Uploader.Email}}{{end}}{{else}}—{{end}}</dd>
+          <dt>发布时间</dt><dd>{{if .Photo.PublishedAt}}{{.Photo.PublishedAt.Format "2006-01-02"}}{{else}}—{{end}}</dd>
+        </dl>
+        {{if .Photo.Description}}<p class="muted">{{.Photo.Description}}</p>{{end}}
+      </section>
+
+      <section class="side-section">
+        <h2>单品</h2>
+        {{range .Boxes}}
+        <article class="item-card" data-box-id="{{.ID}}">
+          <h3>{{.ItemName}}</h3>
+          <p class="item-sub">{{.ItemCategory}}{{if .ItemModel}} · {{.ItemModel}}{{end}}{{if .ItemManufacturer}} · {{.ItemManufacturer}}{{end}}</p>
+          <p class="item-tags">
+            <span class="tag">{{authenticityLabel .ItemAuthenticity}}</span>
+            <span class="tag {{if eq .ItemResearchStatus "pending"}}tag-warn{{end}}">{{researchLabel .ItemResearchStatus}}</span>
+            <span class="tag {{if eq .Status "pending_research"}}tag-warn{{end}}">{{if eq .Status "pending_research"}}待考据框{{else}}已确认框{{end}}</span>
+          </p>
+          {{if .Note}}<p class="item-note">{{.Note}}</p>{{end}}
+          {{if $.User}}
+          <form method="post" action="/favorites" class="inline-form fav-item-form">
+            <input type="hidden" name="target_type" value="item">
+            <input type="hidden" name="target_id" value="{{.ItemID}}">
+            <input type="hidden" name="action" value="add">
+            <input type="hidden" name="next" value="/photos/{{$.Data.View.Photo.ID}}">
+            <select name="list_name" aria-label="收藏清单">
+              {{range $list := (listNames)}}<option value="{{$list}}">{{listLabel $list}}</option>{{end}}
+            </select>
+            <button class="btn btn-ghost btn-small" type="submit">收藏单品</button>
+          </form>
+          {{end}}
+        </article>
+        {{else}}
+          <p class="empty-note">暂无方框标注</p>
+        {{end}}
+      </section>
+
+      <section class="side-section">
+        <h2>来源</h2>
+        <article class="source-card">
+          <p class="item-tags"><span class="tag">{{sourceTypeLabel .Source.SourceType}}</span></p>
+          <h3>{{.Source.Title}}</h3>
+          {{if .Source.Statement}}<p class="item-note">{{.Source.Statement}}</p>{{end}}
+          {{if .Source.URL}}<p><a href="{{.Source.URL}}" target="_blank" rel="noopener">查看原始来源</a></p>{{end}}
+        </article>
+      </section>
+
+      <section class="side-section">
+        <h2>收藏</h2>
+        {{if $.User}}
+        <div class="fav-bar">
+          {{range $list := (listNames)}}
+          <form method="post" action="/favorites">
+            <input type="hidden" name="target_type" value="photo">
+            <input type="hidden" name="target_id" value="{{$.Data.View.Photo.ID}}">
+            <input type="hidden" name="list_name" value="{{$list}}">
+            <input type="hidden" name="next" value="/photos/{{$.Data.View.Photo.ID}}">
+            {{if index $.Data.View.Favorites $list}}
+              <input type="hidden" name="action" value="remove">
+              <button class="btn btn-ghost btn-small" type="submit">移出{{listLabel $list}}</button>
+            {{else}}
+              <input type="hidden" name="action" value="add">
+              <button class="btn btn-small" type="submit">收藏到{{listLabel $list}}</button>
+            {{end}}
+          </form>
+          {{end}}
+        </div>
+        {{else}}
+        <p class="muted">登录后可收藏到多个清单。</p>
+        {{end}}
+      </section>
+
+      <section class="side-section">
+        <h2>下载</h2>
+        <div class="fav-bar">
+          <a class="btn btn-ghost btn-small" href="/photos/{{.Photo.ID}}/download">带水印下载</a>
+          {{if .Boxes}}<a class="btn btn-ghost btn-small" href="/photos/{{.Photo.ID}}/export">方框叠加导出</a>{{end}}
+          <a class="btn btn-ghost btn-small" href="/photos/{{.Photo.ID}}/boxes.json">方框 JSON</a>
+        </div>
+      </section>
+
+      {{if $.User}}
+      <details class="report-box">
+        <summary>举报这张照片</summary>
+        <form method="post" action="/photos/{{.Photo.ID}}/report" class="auth-form">
+          <div class="field">
+            <label for="reason">原因</label>
+            <select id="reason" name="reason">
+              <option value="来源不明">来源不明</option>
+              <option value="内容不实">内容不实</option>
+              <option value="涉嫌侵权">涉嫌侵权</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="field"><label for="detail">补充说明</label><textarea id="detail" name="detail" rows="3" maxlength="1000"></textarea></div>
+          <button class="btn btn-ghost btn-small" type="submit">提交举报</button>
+        </form>
+      </details>
+      {{end}}
+    </aside>
+  </div>
+  <script src="/static/js/boxes.js" defer></script>
+  {{else}}
+  <h1 class="page-title">照片 #{{.Data.PhotoID}}</h1>
+  <div class="detail-grid">
+    <div class="photo-stage" data-boxes="[]">
+      <span class="photo-thumb-empty"></span>
+      <svg class="box-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+    <aside class="detail-side"><p class="empty-note">照片数据暂不可用</p></aside>
+  </div>
+  {{end}}
+{{end}}
 {{end}}

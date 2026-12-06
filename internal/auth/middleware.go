@@ -40,6 +40,24 @@ func TokenFromRequest(c *gin.Context) string {
 	return ""
 }
 
+// Optional 在存在有效凭证时写入上下文，但不拒绝游客请求。
+func Optional(m *Manager) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		raw := TokenFromRequest(c)
+		if raw == "" {
+			c.Next()
+			return
+		}
+		claims, err := m.Parse(raw)
+		if err != nil {
+			c.Next()
+			return
+		}
+		SetClaims(c, claims)
+		c.Next()
+	}
+}
+
 // Require 要求请求已登录且角色不低于 min。
 func Require(m *Manager, min Role) gin.HandlerFunc {
 	return func(c *gin.Context) {

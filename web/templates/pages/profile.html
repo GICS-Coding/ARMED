@@ -5,8 +5,19 @@
   {{if .DisplayName}}<dt>名称</dt><dd>{{.DisplayName}}</dd>{{end}}
   <dt>邮箱</dt><dd>{{.Email}}</dd>
   <dt>角色</dt><dd>{{roleLabel .Role}}</dd>
+  <dt>照片</dt><dd>{{.PhotoCount}} 张</dd>
+  <dt>收藏</dt><dd>{{.FavCount}} 项</dd>
+  <dt>注册时间</dt><dd>{{.CreatedAt.Format "2006-01-02"}}</dd>
 </dl>
 {{end}}
+
+<div class="action-grid action-grid-compact">
+  <a class="action-card" href="/upload"><span>上传</span></a>
+  <a class="action-card" href="/edit"><span>我的照片</span></a>
+  <a class="action-card" href="/favorites"><span>收藏夹</span></a>
+  {{if .User}}{{if roleAtLeast "reviewer" .User.Role}}<a class="action-card" href="/admin"><span>审核后台</span></a>{{end}}{{end}}
+</div>
+
 <form method="post" action="/logout">
   <button class="btn" type="submit">退出登录</button>
 </form>

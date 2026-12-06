@@ -1,8 +1,8 @@
 # ARMED
 
-外军单兵装备真兵实拍照档案站的**骨架与基础设施版本**。照片是最小内容单元，方框标注关联单品档案；先审后发、来源卡强制、修订留痕。
+外军单兵装备真兵实拍照档案站。照片是最小内容单元，方框标注关联单品档案；先审后发、来源卡强制、修订留痕。
 
-完整开发规格见 [Untitled-1.md](Untitled-1.md)。当前仓库只实现工程骨架与基础设施，不包含上传、审核、搜索等业务逻辑。
+完整开发规格见 [Untitled-1.md](Untitled-1.md)。当前仓库已实现除注册/找回密码之外的 MVP 业务闭环。
 
 ## 当前状态
 
@@ -11,19 +11,27 @@
 - Go 单二进制，模板与静态资源 `//go:embed`
 - 环境变量配置与校验
 - PostgreSQL 连接池（GORM + pgx）
-- 内嵌 SQL 迁移：`users / sources / items / photos / photo_item_boxes / revisions / favorites / tags / ads`
+- 内嵌 SQL 迁移：`users / sources / items / photos / photo_item_boxes / revisions / favorites / tags / ads / collections / download_logs / reports`
 - 全文检索（生成列 + GIN）与 JSONB GIN 索引
 - JWT 登录（HttpOnly Cookie）、六级角色、后台门禁
-- 环境变量幂等创建初始管理员
-- 公开站与审核后台页面框架（中文、占位页）
-- 本地媒体存储接口（内容哈希分目录、路径穿越防护、原图不公开）
+- 环境变量幂等创建初始管理员；管理员后台创建用户与分配角色
+- 上传照片 + 元信息 + 来源卡；自动剥离 EXIF、生成缩略图与中图
+- 人工审核队列：通过 / 驳回 / 下架；上传者不能自审
+- 多标签搜索：关键词、国别、军种、年代、场景、单品类别/型号/制造商、公发商业、真伪、来源类型、信任等级、待考据方框
+- 照片详情：方框叠加层、点击弹出单品卡片、隐藏/仅看待考据方框、单品收藏、来源卡
+- 收藏夹：造型参考 / 待考据 / 对比候选三个清单，支持照片与单品
+- 编辑与修订：元信息、来源卡、方框；已发布照片的修改进入修订队列，保留版本历史
+- 广场：最新照片、编辑精选、本周考据热榜、专题策展、广告位
+- 下载：带水印下载、方框叠加导出、方框 JSON；下载行为记录
+- 后台：单品库、来源卡、用户、广告、举报、下载记录、专题管理
+- 本地媒体存储接口（内容哈希分目录、路径穿越防护、原图不公开）；应用内直出公开图片，便于无 Caddy 的本地开发
 - 健康检查、安全响应头、同源校验、结构化日志、优雅关闭
 - systemd / Caddy / ME Frp 配置与部署文档
-- 单元测试（配置、认证、媒体、模板、路由权限）
+- 单元测试（配置、认证、媒体、模板、图片处理、路由权限）
 
-未实现（下一阶段）：
+未实现（后续阶段）：
 
-上传与元信息、人工审核流、多标签搜索、方框 CRUD、收藏清单、修订提交流、广场照片流、缩略图生成、水印与带框导出、广告投放、举报、S3 驱动、CDN。
+注册与找回密码、S3 兼容对象存储、CDN、B 端授权与批量下载、标签体系与专题排序细化、审核查重对比、ME Frp 图片流量分流。
 
 ## 技术栈
 
@@ -50,6 +58,7 @@ internal/
   config/             环境变量配置
   database/           GORM 连接池
   httpx/              模板渲染与 HTTP 中间件
+  imageproc/          图片解码、EXIF 剥离、缩略图、水印与方框叠加
   logging/            slog
   media/              媒体存储接口与本地驱动
   migrations/         内嵌 SQL 迁移
@@ -74,9 +83,9 @@ go run ./cmd/armed migrate up
 go run ./cmd/armed serve
 ```
 
-打开 `http://127.0.0.1:8080`，用 `.env` 中的管理员账号登录，后台为 `/admin`。
+打开 `http://127.0.0.1:8080`，用 `.env` 中的管理员账号登录，后台为 `/admin`。注册功能未开放，上传者/审核员账号由管理员在 `/admin/users` 创建。
 
-> 开发模式 `ARMED_DEV=true` 时模板与静态资源从 `web/` 目录读取，修改后刷新即可；生产模式使用嵌入资源。
+> 开发模式 `ARMED_DEV=true` 时模板与静态资源从 `web/` 目录读取，修改后刷新即可；生产模式使用嵌入资源。缩略图与中图由应用在 `/media` 内直出，原图目录始终不公开；生产环境可让 Caddy 优先接管该路径。
 
 ## 常用命令
 
@@ -110,6 +119,8 @@ armed version
 | `ARMED_HTTP_ADDR` | 监听地址，默认 `127.0.0.1:8080` |
 | `ARMED_MEDIA_ROOT` | 媒体根目录，默认 `/srv/armed/media` |
 | `ARMED_MEDIA_URL_PREFIX` | 公开图片 URL 前缀，默认 `/media` |
+| `ARMED_MAX_BODY_BYTES` | 普通表单/API 请求体上限，默认 1 MiB |
+| `ARMED_MAX_UPLOAD_BYTES` | 上传接口请求体上限，默认 16 MiB（单图 12 MiB） |
 | `ARMED_ADMIN_EMAIL` / `ARMED_ADMIN_PASSWORD` | 初始管理员，成对设置 |
 | `ARMED_COOKIE_SECURE` | 对外 HTTPS 时设为 `true` |
 | `ARMED_TRUSTED_PROXIES` | 可信代理，默认 `127.0.0.1` |
@@ -118,9 +129,9 @@ armed version
 
 ## 部署
 
-服务器部署（systemd + Caddy + ME Frp）见 [docs/DEPLOY.md](docs/DEPLOY.md)。
+服务器部署（systemd + nginx + ME Frp）见 [docs/DEPLOY.md](docs/DEPLOY.md)。本机当前使用 nginx + 本地自签证书 + ME Frp `https` 隧道，见 [docs/TLS-LOCAL.md](docs/TLS-LOCAL.md)。
 
-**规格偏差说明**：规格第 6 节要求“图片字节不得经过 ME Frp”，按用户明确选择，本部署为完全内网穿透、无 CDN：图片由 Caddy 从本地磁盘直出并经 frpc 暴露。带宽与延迟受穿透通道限制，已在部署文档中记录。`MediaStore` 接口已预留，未来可增加 S3 驱动。
+**规格偏差说明**：规格第 6 节要求“图片字节不得经过 ME Frp”，按用户明确选择，本部署为完全内网穿透、无 CDN：图片由 nginx/应用从本地磁盘直出并经 frpc 暴露。带宽与延迟受穿透通道限制，已在部署文档中记录。`MediaStore` 接口已预留，未来可增加 S3 驱动。
 
 ## 设计要点
 

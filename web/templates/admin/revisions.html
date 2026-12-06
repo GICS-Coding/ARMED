@@ -1,0 +1,38 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">REVISIONS</p>
+    <h1>修订队列</h1>
+    <p class="lead">已发布照片的字段与方框修改先进入这里；审核通过后写入正式数据并保留版本记录。</p>
+  </div>
+</div>
+
+{{with .Data}}{{with .Rows}}
+{{if .}}
+<div class="revision-list">
+{{range .}}
+  <article class="revision-card">
+    <header>
+      <strong>{{.ObjectType}} #{{.ObjectID}} · {{.Field}}</strong>
+      <span class="muted small">{{dash .Submitter}} · {{.CreatedAt.Format "2006-01-02 15:04"}}</span>
+    </header>
+    <div class="revision-diff">
+      <div><span class="stat-label">旧值</span><pre class="revision-value">{{.OldText}}</pre></div>
+      <div><span class="stat-label">新值</span><pre class="revision-value">{{.NewText}}</pre></div>
+    </div>
+    <div class="admin-actions">
+      <form method="post" action="/admin/revisions/{{.ID}}/review" class="inline-form">
+        <input type="hidden" name="action" value="approve"><button class="btn btn-small" type="submit">通过并应用</button>
+      </form>
+      <form method="post" action="/admin/revisions/{{.ID}}/review" class="inline-form" data-confirm="确定驳回这条修订？">
+        <input type="hidden" name="action" value="reject"><button class="btn btn-ghost btn-small" type="submit">驳回</button>
+      </form>
+    </div>
+  </article>
+{{end}}
+</div>
+{{else}}
+<p class="empty-note">暂无待处理修订</p>
+{{end}}
+{{end}}{{end}}
+{{end}}

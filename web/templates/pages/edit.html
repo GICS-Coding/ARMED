@@ -1,4 +1,30 @@
 {{define "content"}}
-<h1 class="page-title">编辑</h1>
-<p class="empty-note">功能开发中</p>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">我的照片</h1>
+    <p class="photo-info">选择照片编辑元信息、来源卡与方框。已发布照片的修改会进入修订审核。</p>
+  </div>
+  <a class="btn" href="/upload">上传照片</a>
+</div>
+{{with .Data}}{{with .View}}
+  {{if .Photos}}
+    <div class="photo-grid">
+      {{range .Photos}}
+      <article class="edit-card">
+        <a class="photo-card" href="/photos/{{.ID}}">
+          {{if .ThumbURL}}<img class="photo-thumb" src="{{.ThumbURL}}" alt="{{.Title}}" loading="lazy">{{else}}<span class="photo-thumb photo-thumb-empty"></span>{{end}}
+          <span class="photo-meta">
+            <span class="photo-title">{{.Title}}</span>
+            <span class="photo-sub">{{.Country}}{{if .Era}} · {{.Era}}{{end}}</span>
+            <span class="photo-status photo-status-{{.ReviewStatus}}">{{reviewLabel .ReviewStatus}}</span>
+          </span>
+        </a>
+        <a class="btn btn-ghost btn-small" href="/edit/{{.ID}}">编辑</a>
+      </article>
+      {{end}}
+    </div>
+  {{else}}
+    <p class="empty-note">还没有上传照片。<a href="/upload">现在上传</a></p>
+  {{end}}
+{{end}}{{end}}
 {{end}}

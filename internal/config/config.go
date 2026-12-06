@@ -25,6 +25,7 @@ type Config struct {
 	AdminPassword   string
 	TrustedProxies  []string
 	MaxBodyBytes    int64
+	MaxUploadBytes  int64
 	AutoMigrate     bool
 	Dev             bool
 	ShutdownTimeout time.Duration
@@ -59,6 +60,9 @@ func Load() (*Config, error) {
 		return nil, err
 	}
 	if cfg.MaxBodyBytes, err = getInt64("ARMED_MAX_BODY_BYTES", 1<<20); err != nil {
+		return nil, err
+	}
+	if cfg.MaxUploadBytes, err = getInt64("ARMED_MAX_UPLOAD_BYTES", 16<<20); err != nil {
 		return nil, err
 	}
 	if cfg.AutoMigrate, err = getBool("ARMED_AUTO_MIGRATE", false); err != nil {
@@ -143,6 +147,9 @@ func (c *Config) validate() error {
 	}
 	if c.MaxBodyBytes < 1024 {
 		return fmt.Errorf("配置错误：ARMED_MAX_BODY_BYTES 不能小于 1024")
+	}
+	if c.MaxUploadBytes < c.MaxBodyBytes {
+		return fmt.Errorf("配置错误：ARMED_MAX_UPLOAD_BYTES 不能小于 ARMED_MAX_BODY_BYTES")
 	}
 	if c.ShutdownTimeout <= 0 {
 		return fmt.Errorf("配置错误：ARMED_SHUTDOWN_TIMEOUT 必须大于 0")

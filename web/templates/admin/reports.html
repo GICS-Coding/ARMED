@@ -1,0 +1,42 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">REPORTS</p>
+    <h1>举报处理</h1>
+    <p class="lead">内容举报与处理留痕。处理状态：待处理 / 已处理 / 已驳回。</p>
+  </div>
+</div>
+
+{{with .Data}}{{with .Rows}}
+{{if .}}
+<table class="data-table">
+  <thead><tr><th>编号</th><th>对象</th><th>原因</th><th>说明</th><th>举报人</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+  <tbody>
+  {{range .}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.TargetType}} · {{.TargetLabel}}</td>
+      <td>{{.Reason}}</td>
+      <td>{{dash .Detail}}</td>
+      <td>{{dash .Reporter}}</td>
+      <td>{{if eq .Status "pending"}}<span class="tag tag-warn">待处理</span>{{else if eq .Status "handled"}}<span class="tag">已处理</span>{{else}}<span class="tag">已驳回</span>{{end}}</td>
+      <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+      <td class="admin-actions">
+        {{if eq .Status "pending"}}
+        <form method="post" action="/admin/reports/{{.ID}}/status" class="inline-form">
+          <input type="hidden" name="status" value="handled"><button class="btn btn-small" type="submit">已处理</button>
+        </form>
+        <form method="post" action="/admin/reports/{{.ID}}/status" class="inline-form">
+          <input type="hidden" name="status" value="dismissed"><button class="btn btn-ghost btn-small" type="submit">驳回</button>
+        </form>
+        {{end}}
+      </td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p class="empty-note">暂无举报</p>
+{{end}}
+{{end}}{{end}}
+{{end}}

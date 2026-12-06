@@ -8,6 +8,8 @@
 .env
 .env.local
 *.env.local
+# 部署时生成的证书（仅保留在服务器/本机，不入库）
+deploy/tls/
 
 # 媒体与日志
 /media/

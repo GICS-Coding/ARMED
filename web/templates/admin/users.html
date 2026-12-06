@@ -3,21 +3,65 @@
   <div>
     <p class="eyebrow">USERS</p>
     <h1>用户管理</h1>
+    <p class="lead">注册功能未开放；由管理员在此创建上传者、审核员等账号。上传者不能自审。</p>
   </div>
-  <span class="badge">仅管理员</span>
-</div>
-<p class="lead">角色：浏览者 / 注册用户 / 上传者 / 认证上传者 / 审核员 / 管理员。上传者不能自审。</p>
-
-<div class="toolbar">
-  <button class="btn" type="button" disabled>邀请用户</button>
 </div>
 
+<section class="form-section">
+  <h2>创建用户</h2>
+  <form class="auth-form" method="post" action="/admin/users">
+    <div class="form-grid">
+      <div class="field"><label for="email">邮箱</label><input id="email" name="email" type="email" required></div>
+      <div class="field"><label for="display_name">显示名</label><input id="display_name" name="display_name" maxlength="100"></div>
+      <div class="field"><label for="password">初始密码</label><input id="password" name="password" type="password" minlength="8" required></div>
+      <div class="field">
+        <label for="role">角色</label>
+        <select id="role" name="role">
+          <option value="registered">注册用户</option>
+          <option value="uploader">上传者</option>
+          <option value="certified_uploader">认证上传者</option>
+          <option value="reviewer">审核员</option>
+          <option value="admin">管理员</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" type="submit">创建用户</button>
+  </form>
+</section>
+
+{{with .Data}}{{with .Users}}
+{{if .}}
 <table class="data-table">
-  <thead>
-    <tr><th>编号</th><th>邮箱</th><th>显示名</th><th>角色</th><th>状态</th><th>创建时间</th></tr>
-  </thead>
+  <thead><tr><th>编号</th><th>邮箱</th><th>显示名</th><th>角色</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
   <tbody>
-    <tr class="empty-row"><td colspan="6">用户列表待实现</td></tr>
+  {{range .}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.Email}}</td>
+      <td>{{dash .DisplayName}}</td>
+      <td>
+        <select name="role" form="user-{{.ID}}">
+          <option value="visitor" {{if eq .Role "visitor"}}selected{{end}}>浏览者</option>
+          <option value="registered" {{if eq .Role "registered"}}selected{{end}}>注册用户</option>
+          <option value="uploader" {{if eq .Role "uploader"}}selected{{end}}>上传者</option>
+          <option value="certified_uploader" {{if eq .Role "certified_uploader"}}selected{{end}}>认证上传者</option>
+          <option value="reviewer" {{if eq .Role "reviewer"}}selected{{end}}>审核员</option>
+          <option value="admin" {{if eq .Role "admin"}}selected{{end}}>管理员</option>
+        </select>
+      </td>
+      <td><label class="check-field"><input type="checkbox" name="is_active" value="1" form="user-{{.ID}}" {{if .IsActive}}checked{{end}}> 启用</label></td>
+      <td>{{.CreatedAt.Format "2006-01-02"}}</td>
+      <td>
+        <form id="user-{{.ID}}" method="post" action="/admin/users/{{.ID}}" class="inline-form">
+          <button class="btn btn-ghost btn-small" type="submit">保存</button>
+        </form>
+      </td>
+    </tr>
+  {{end}}
   </tbody>
 </table>
+{{else}}
+<p class="empty-note">暂无用户</p>
+{{end}}
+{{end}}{{end}}
 {{end}}

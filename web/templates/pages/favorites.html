@@ -1,4 +1,60 @@
 {{define "content"}}
-<h1 class="page-title">收藏夹</h1>
-<p class="empty-note">暂无内容</p>
+<div class="page-head">
+  <div><h1 class="page-title">收藏夹</h1></div>
+</div>
+{{with .Data}}{{with .View}}
+<nav class="tab-nav" aria-label="收藏清单">
+  <a class="tab {{if eq .List "look_reference"}}active{{end}}" href="/favorites?list=look_reference">造型参考</a>
+  <a class="tab {{if eq .List "pending_research"}}active{{end}}" href="/favorites?list=pending_research">待考据</a>
+  <a class="tab {{if eq .List "comparison"}}active{{end}}" href="/favorites?list=comparison">对比候选</a>
+</nav>
+
+<section class="side-section">
+  <h2>照片</h2>
+  {{template "photo_grid" .Photos}}
+  {{if .Photos}}
+  <div class="fav-bar fav-manage">
+    {{range .Photos}}
+    <form method="post" action="/favorites">
+      <input type="hidden" name="target_type" value="photo">
+      <input type="hidden" name="target_id" value="{{.ID}}">
+      <input type="hidden" name="list_name" value="{{$.Data.View.List}}">
+      <input type="hidden" name="action" value="remove">
+      <input type="hidden" name="next" value="/favorites?list={{$.Data.View.List}}">
+      <button class="btn btn-ghost btn-small" type="submit">移出：{{.Title}}</button>
+    </form>
+    {{end}}
+  </div>
+  {{end}}
+</section>
+
+<section class="side-section">
+  <h2>单品</h2>
+  {{if .Items}}
+  <div class="item-collection">
+    {{range .Items}}
+    <article class="item-card">
+      <h3>{{.Name}}</h3>
+      <p class="item-sub">{{.Category}}{{if .ModelName}} · {{.ModelName}}{{end}}{{if .Manufacturer}} · {{.Manufacturer}}{{end}}</p>
+      <p class="item-tags">
+        <span class="tag">{{issueTypeLabel .IssueType}}</span>
+        <span class="tag">{{authenticityLabel .Authenticity}}</span>
+        <span class="tag {{if eq .ResearchStatus "pending"}}tag-warn{{end}}">{{researchLabel .ResearchStatus}}</span>
+      </p>
+      <form method="post" action="/favorites">
+        <input type="hidden" name="target_type" value="item">
+        <input type="hidden" name="target_id" value="{{.ID}}">
+        <input type="hidden" name="list_name" value="{{$.Data.View.List}}">
+        <input type="hidden" name="action" value="remove">
+        <input type="hidden" name="next" value="/favorites?list={{$.Data.View.List}}">
+        <button class="btn btn-ghost btn-small" type="submit">移出收藏</button>
+      </form>
+    </article>
+    {{end}}
+  </div>
+  {{else}}
+  <p class="empty-note">暂无单品收藏</p>
+  {{end}}
+</section>
+{{end}}{{end}}
 {{end}}

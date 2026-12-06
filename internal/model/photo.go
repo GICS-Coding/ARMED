@@ -18,6 +18,7 @@ type Photo struct {
 	Scene          string          `gorm:"size:100;not null;default:''"`
 	TrustLevel     string          `gorm:"column:trust_level;size:32;not null;default:'unknown'"`
 	ReviewStatus   string          `gorm:"column:review_status;size:32;not null;default:'pending'"`
+	Featured       bool            `gorm:"not null;default:false"`
 	EXIFStripped   bool            `gorm:"column:exif_stripped;not null;default:false"`
 	OriginalPath   string          `gorm:"column:original_path;not null;default:''"`
 	OriginalWidth  int             `gorm:"column:original_width;not null;default:0"`

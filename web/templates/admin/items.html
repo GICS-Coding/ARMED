@@ -3,21 +3,33 @@
   <div>
     <p class="eyebrow">ITEMS</p>
     <h1>单品库</h1>
+    <p class="lead">单品作为被方框引用的标签页；真伪属性必选，支持“待考据 → 已确认”流转。</p>
   </div>
-  <span class="badge">待实现</span>
-</div>
-<p class="lead">单品作为被方框引用的标签页；真伪属性必选。支持“待考据 → 已确认”状态流转并留痕。</p>
-
-<div class="toolbar">
-  <button class="btn" type="button" disabled>新增单品</button>
+  <a class="btn" href="/admin/items/new">新增单品</a>
 </div>
 
+{{with .Data}}{{with .Items}}
+{{if .}}
 <table class="data-table">
-  <thead>
-    <tr><th>编号</th><th>名称</th><th>类别</th><th>型号</th><th>制造商</th><th>公发/商业</th><th>真伪属性</th><th>考据状态</th></tr>
-  </thead>
+  <thead><tr><th>编号</th><th>名称</th><th>类别</th><th>型号</th><th>制造商</th><th>公发/商业</th><th>真伪属性</th><th>考据状态</th><th></th></tr></thead>
   <tbody>
-    <tr class="empty-row"><td colspan="8">暂无单品 · 功能待实现</td></tr>
+  {{range .}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.Name}}</td>
+      <td>{{.Category}}</td>
+      <td>{{dash .ModelName}}</td>
+      <td>{{dash .Manufacturer}}</td>
+      <td>{{issueTypeLabel .IssueType}}</td>
+      <td>{{authenticityLabel .Authenticity}}</td>
+      <td>{{if eq .ResearchStatus "pending"}}<span class="tag tag-warn">待考据</span>{{else}}<span class="tag">已确认</span>{{end}}</td>
+      <td><a class="btn btn-ghost btn-small" href="/admin/items/{{.ID}}/edit">编辑</a></td>
+    </tr>
+  {{end}}
   </tbody>
 </table>
+{{else}}
+<p class="empty-note">暂无单品，请先创建一个单品档案。</p>
+{{end}}
+{{end}}{{end}}
 {{end}}

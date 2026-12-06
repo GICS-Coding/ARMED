@@ -4,35 +4,51 @@
     <p class="eyebrow">ADMIN</p>
     <h1>审核后台</h1>
   </div>
-  <span class="badge badge-warn">骨架版本</span>
+  <a class="btn btn-ghost" href="/">返回站点</a>
 </div>
-<p class="lead">当前为工程骨架，业务功能待实现。数据表、认证、迁移与页面框架已就绪。</p>
 
+{{with .Data}}{{with .View}}
 <div class="stat-grid">
-  <article class="stat-card"><span class="stat-label">照片总数</span><span class="stat-value">—</span></article>
-  <article class="stat-card"><span class="stat-label">待审核</span><span class="stat-value">—</span></article>
-  <article class="stat-card"><span class="stat-label">单品条目</span><span class="stat-value">—</span></article>
-  <article class="stat-card"><span class="stat-label">来源卡</span><span class="stat-value">—</span></article>
+  <article class="stat-card"><span class="stat-label">照片总数</span><span class="stat-value">{{.TotalPhotos}}</span></article>
+  <article class="stat-card"><span class="stat-label">待审核照片</span><span class="stat-value">{{.PendingPhotos}}</span></article>
+  <article class="stat-card"><span class="stat-label">待处理修订</span><span class="stat-value">{{.PendingRevisions}}</span></article>
+  <article class="stat-card"><span class="stat-label">待处理举报</span><span class="stat-value">{{.PendingReports}}</span></article>
+  <article class="stat-card"><span class="stat-label">单品条目</span><span class="stat-value">{{.TotalItems}}</span></article>
+  <article class="stat-card"><span class="stat-label">来源卡</span><span class="stat-value">{{.TotalSources}}</span></article>
 </div>
-
-<section class="section">
-  <div class="section-heading"><h2>基础设施状态</h2></div>
-  <ul class="checklist">
-    <li>PostgreSQL 表结构与迁移脚本已内嵌二进制</li>
-    <li>JWT 登录、角色门禁与管理员引导已就绪</li>
-    <li>公开站与后台页面框架已就绪</li>
-    <li>本地媒体存储接口已就绪（按内容哈希分目录）</li>
-    <li>先审后发、来源卡强制等业务规则待实现</li>
-  </ul>
-</section>
 
 <section class="section">
   <div class="section-heading"><h2>快捷入口</h2></div>
   <div class="card-grid">
-    <a class="card card-link" href="/admin/review"><h3>审核队列</h3><p>查重对比、来源核验、方框复核。</p></a>
-    <a class="card card-link" href="/admin/photos"><h3>照片库</h3><p>照片元信息与发布状态。</p></a>
-    <a class="card card-link" href="/admin/items"><h3>单品库</h3><p>单品档案与考据状态。</p></a>
-    <a class="card card-link" href="/admin/sources"><h3>来源卡</h3><p>来源类型与授权声明。</p></a>
+    <a class="card card-link" href="/admin/review"><h3>审核队列</h3><p>待审照片与来源核验。</p></a>
+    <a class="card card-link" href="/admin/revisions"><h3>修订队列</h3><p>已发布照片的字段与方框修订。</p></a>
+    <a class="card card-link" href="/admin/reports"><h3>举报处理</h3><p>内容举报与处理状态。</p></a>
+    <a class="card card-link" href="/admin/collections"><h3>专题管理</h3><p>编辑精选与专题策展。</p></a>
+    <a class="card card-link" href="/admin/items/new"><h3>新增单品</h3><p>建立可被方框引用的单品档案。</p></a>
   </div>
 </section>
+
+<section class="section">
+  <div class="section-heading"><h2>最近照片</h2></div>
+  {{if .Recent}}
+  <table class="data-table">
+    <thead><tr><th></th><th>标题</th><th>来源</th><th>上传者</th><th>状态</th><th>时间</th></tr></thead>
+    <tbody>
+    {{range .Recent}}
+      <tr>
+        <td>{{if .ThumbURL}}<img class="table-thumb" src="{{.ThumbURL}}" alt="">{{end}}</td>
+        <td><a href="/photos/{{.ID}}">{{.Title}}</a></td>
+        <td>{{.SourceTitle}}</td>
+        <td>{{dash .UploaderEmail}}</td>
+        <td><span class="photo-status photo-status-{{.ReviewStatus}}">{{reviewLabel .ReviewStatus}}</span></td>
+        <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="empty-note">暂无照片</p>
+  {{end}}
+</section>
+{{end}}{{end}}
 {{end}}

@@ -3,22 +3,41 @@
   <div>
     <p class="eyebrow">REVIEW</p>
     <h1>审核队列</h1>
+    <p class="lead">先审后发；无来源卡不进审核队列。上传者不能自审。</p>
   </div>
-  <span class="badge">待实现</span>
-</div>
-<p class="lead">先审后发；无来源卡不进审核队列。审核员不能修改广告配置。</p>
-
-<div class="toolbar">
-  <button class="btn" type="button" disabled>批量通过</button>
-  <button class="btn btn-ghost" type="button" disabled>批量驳回</button>
 </div>
 
+{{with .Data}}{{with .Rows}}
+{{if .}}
 <table class="data-table">
-  <thead>
-    <tr><th>编号</th><th>照片标题</th><th>来源卡</th><th>方框</th><th>提交人</th><th>状态</th></tr>
-  </thead>
+  <thead><tr><th></th><th>照片</th><th>来源卡</th><th>方框</th><th>上传者</th><th>提交时间</th><th>操作</th></tr></thead>
   <tbody>
-    <tr class="empty-row"><td colspan="6">暂无待审核内容 · 功能待实现</td></tr>
+  {{range .}}
+    <tr>
+      <td>{{if .ThumbURL}}<img class="table-thumb" src="{{.ThumbURL}}" alt="">{{end}}</td>
+      <td><a href="/photos/{{.ID}}">{{.Title}}</a><br><span class="muted small">{{.Country}}{{if .ServiceBranch}} · {{.ServiceBranch}}{{end}}</span></td>
+      <td>{{.SourceTitle}}</td>
+      <td>{{.BoxCount}}</td>
+      <td>{{dash .UploaderEmail}}</td>
+      <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+      <td class="admin-actions">
+        <form method="post" action="/admin/photos/{{.ID}}/review" class="inline-form">
+          <input type="hidden" name="next" value="/admin/review">
+          <input type="hidden" name="action" value="approve">
+          <button class="btn btn-small" type="submit">通过</button>
+        </form>
+        <form method="post" action="/admin/photos/{{.ID}}/review" class="inline-form" data-confirm="确定驳回这张照片？">
+          <input type="hidden" name="next" value="/admin/review">
+          <input type="hidden" name="action" value="reject">
+          <button class="btn btn-ghost btn-small" type="submit">驳回</button>
+        </form>
+      </td>
+    </tr>
+  {{end}}
   </tbody>
 </table>
+{{else}}
+<p class="empty-note">暂无待审核照片</p>
+{{end}}
+{{end}}{{end}}
 {{end}}

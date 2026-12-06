@@ -1,4 +1,52 @@
 {{define "content"}}
-<h1 class="page-title">广场</h1>
-{{template "photo_grid" .}}
+<div class="page-head">
+  <div><h1 class="page-title">广场</h1></div>
+  <a class="btn btn-ghost" href="/search">多标签搜索</a>
+</div>
+{{with .Data}}
+  {{if .Ads}}
+  <aside class="ad-slot" aria-label="广告">
+    <span class="ad-tag">广告</span>
+    {{range .Ads}}
+      <a class="ad-link" href="{{.LandingURL}}" target="_blank" rel="sponsored noopener">{{.Advertiser}}</a>
+    {{end}}
+  </aside>
+  {{end}}
+
+  {{if .Featured}}
+  <section class="section">
+    <div class="section-heading"><h2>编辑精选</h2></div>
+    {{template "photo_grid" .Featured}}
+  </section>
+  {{end}}
+
+  {{if .Hot}}
+  <section class="section">
+    <div class="section-heading"><h2>本周考据热榜</h2></div>
+    {{template "photo_grid" .Hot}}
+  </section>
+  {{end}}
+
+  {{if .Collections}}
+  <section class="section">
+    <div class="section-heading"><h2>专题策展</h2><a class="muted small" href="/collections">全部专题</a></div>
+    <div class="collection-grid collection-grid-compact">
+      {{range .Collections}}
+      <a class="collection-card" href="/collections/{{.ID}}">
+        {{if .CoverURL}}<img class="collection-cover" src="{{.CoverURL}}" alt="{{.Title}}" loading="lazy">{{else}}<span class="collection-cover photo-thumb-empty"></span>{{end}}
+        <span class="collection-meta">
+          <span class="photo-title">{{.Title}}</span>
+          <span class="photo-sub">{{.PhotoCount}} 张</span>
+        </span>
+      </a>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+
+  <section class="section">
+    <div class="section-heading"><h2>最新照片</h2></div>
+    {{template "photo_grid" .Photos}}
+  </section>
+{{end}}
 {{end}}

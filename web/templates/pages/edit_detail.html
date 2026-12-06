@@ -1,0 +1,166 @@
+{{define "content"}}
+{{with .Data}}{{with .View}}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">编辑：{{.Photo.Title}}</h1>
+    <p class="photo-info">
+      <span class="photo-status photo-status-{{.Photo.ReviewStatus}}">{{reviewLabel .Photo.ReviewStatus}}</span>
+      {{if eq .Photo.ReviewStatus "approved"}} · 修改将进入修订审核{{end}}
+    </p>
+  </div>
+  <a class="btn btn-ghost" href="/photos/{{.Photo.ID}}">查看照片</a>
+</div>
+
+<div class="detail-grid edit-grid">
+  <div class="edit-main">
+    <form class="auth-form" method="post" action="/edit/{{.Photo.ID}}">
+      <section class="form-section">
+        <h2>照片信息</h2>
+        <div class="form-grid">
+          <div class="field field-wide"><label for="title">标题</label><input id="title" name="title" value="{{.Photo.Title}}" maxlength="255" required></div>
+          <div class="field"><label for="country">国别</label><input id="country" name="country" value="{{.Photo.Country}}" maxlength="100"></div>
+          <div class="field"><label for="service_branch">军种</label><input id="service_branch" name="service_branch" value="{{.Photo.ServiceBranch}}" maxlength="100"></div>
+          <div class="field"><label for="era">年代</label><input id="era" name="era" value="{{.Photo.Era}}" maxlength="100"></div>
+          <div class="field"><label for="scene">场景</label><input id="scene" name="scene" value="{{.Photo.Scene}}" maxlength="100"></div>
+          <div class="field">
+            <label for="trust_level">信任等级</label>
+            <select id="trust_level" name="trust_level">
+              <option value="unknown" {{if eq .Photo.TrustLevel "unknown"}}selected{{end}}>未知</option>
+              <option value="community" {{if eq .Photo.TrustLevel "community"}}selected{{end}}>社区</option>
+              <option value="verified" {{if eq .Photo.TrustLevel "verified"}}selected{{end}}>已核验</option>
+              <option value="official" {{if eq .Photo.TrustLevel "official"}}selected{{end}}>官方</option>
+            </select>
+          </div>
+          <div class="field field-wide"><label for="description">描述</label><textarea id="description" name="description" rows="4" maxlength="5000">{{.Photo.Description}}</textarea></div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2>来源卡</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="source_type">来源类型</label>
+            <select id="source_type" name="source_type">
+              <option value="original" {{if eq .Source.SourceType "original"}}selected{{end}}>原创实拍</option>
+              <option value="public_repost" {{if eq .Source.SourceType "public_repost"}}selected{{end}}>公开源转载</option>
+              <option value="collection" {{if eq .Source.SourceType "collection"}}selected{{end}}>收藏品拍摄</option>
+              <option value="replica" {{if eq .Source.SourceType "replica"}}selected{{end}}>重演复刻</option>
+            </select>
+          </div>
+          <div class="field"><label for="source_title">来源标题</label><input id="source_title" name="source_title" value="{{.Source.Title}}" maxlength="100" required></div>
+          <div class="field field-wide"><label for="source_url">原始链接</label><input id="source_url" name="source_url" type="url" value="{{.Source.URL}}"></div>
+          <div class="field field-wide"><label for="source_statement">来源声明</label><textarea id="source_statement" name="source_statement" rows="3" maxlength="5000">{{.Source.Statement}}</textarea></div>
+        </div>
+      </section>
+
+      <div class="form-actions"><button class="btn" type="submit">保存</button></div>
+    </form>
+
+    <section class="form-section">
+      <h2>方框标注</h2>
+      {{if .Boxes}}
+      <table class="data-table">
+        <thead><tr><th>单品</th><th>坐标</th><th>状态</th><th>注释</th><th></th></tr></thead>
+        <tbody>
+        {{range .Boxes}}
+          <tr>
+            <td>{{.ItemName}}<br><span class="muted small">{{.ItemCategory}}{{if .ItemModel}} · {{.ItemModel}}{{end}}</span></td>
+            <td class="mono">{{printf "%.1f, %.1f, %.1f×%.1f" .X .Y .W .H}}</td>
+            <td>{{if eq .Status "pending_research"}}<span class="tag tag-warn">待考据</span>{{else}}<span class="tag">已确认</span>{{end}}</td>
+            <td>{{dash .Note}}</td>
+            <td>
+              <form method="post" action="/edit/{{$.Data.View.Photo.ID}}/boxes" data-confirm="确定删除这个方框？" class="inline-form">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="box_id" value="{{.ID}}">
+                <button class="btn btn-ghost btn-small" type="submit">删除</button>
+              </form>
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="empty-note">还没有方框标注</p>
+      {{end}}
+
+      {{if .Items}}
+      <form class="auth-form box-form" method="post" action="/edit/{{.Photo.ID}}/boxes">
+        <h3>新增方框</h3>
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="item_id">关联单品</label>
+            <select id="item_id" name="item_id" required>
+              <option value="">请选择</option>
+              {{range .Items}}<option value="{{.ID}}">{{.Name}}{{if .ModelName}} · {{.ModelName}}{{end}}（{{.Category}}）</option>{{end}}
+            </select>
+          </div>
+          <div class="field"><label for="x">X %</label><input id="x" name="x" type="number" min="0" max="100" step="0.1" value="10" required></div>
+          <div class="field"><label for="y">Y %</label><input id="y" name="y" type="number" min="0" max="100" step="0.1" value="10" required></div>
+          <div class="field"><label for="w">宽 %</label><input id="w" name="w" type="number" min="0.1" max="100" step="0.1" value="20" required></div>
+          <div class="field"><label for="h">高 %</label><input id="h" name="h" type="number" min="0.1" max="100" step="0.1" value="20" required></div>
+          <div class="field">
+            <label for="status">状态</label>
+            <select id="status" name="status">
+              <option value="pending_research">待考据</option>
+              <option value="confirmed">已确认</option>
+            </select>
+          </div>
+          <div class="field field-wide"><label for="note">注释</label><input id="note" name="note" maxlength="500"></div>
+        </div>
+        <button class="btn" type="submit">添加方框</button>
+      </form>
+      {{else}}
+      <p class="empty-note">还没有单品档案。请先由管理员在<a href="/admin/items/new">后台创建单品</a>。</p>
+      {{end}}
+    </section>
+
+    <section class="form-section">
+      <h2>修订历史</h2>
+      {{if .History}}
+      <table class="data-table">
+        <thead><tr><th>字段</th><th>变更</th><th>状态</th><th>提交人</th><th>时间</th></tr></thead>
+        <tbody>
+        {{range .History}}
+          <tr>
+            <td>{{.ObjectType}} · {{.Field}}</td>
+            <td>
+              <details>
+                <summary>查看旧值 / 新值</summary>
+                <div class="revision-diff">
+                  <div><span class="stat-label">旧值</span><pre class="revision-value">{{.OldText}}</pre></div>
+                  <div><span class="stat-label">新值</span><pre class="revision-value">{{.NewText}}</pre></div>
+                </div>
+              </details>
+            </td>
+            <td>
+              {{if eq .Status "pending"}}<span class="tag tag-warn">待审核</span>
+              {{else if eq .Status "approved"}}<span class="tag">已通过</span>
+              {{else}}<span class="tag">已驳回</span>{{end}}
+            </td>
+            <td>{{dash .Submitter}}</td>
+            <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="empty-note">暂无修订记录</p>
+      {{end}}
+    </section>
+  </div>
+
+  <aside class="detail-side edit-preview">
+    <h2>预览</h2>
+    {{if $.Data.View.MediumURL}}
+      <div class="photo-stage preview-stage" data-boxes="{{$.Data.View.BoxesJSON}}">
+        <img class="detail-photo" src="{{$.Data.View.MediumURL}}" alt="{{.Photo.Title}}">
+        <svg class="box-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+    {{else}}
+      <p class="empty-note">暂无预览</p>
+    {{end}}
+    <script src="/static/js/boxes.js" defer></script>
+  </aside>
+</div>
+{{end}}{{end}}
+{{end}}

@@ -1,0 +1,23 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">专题</h1>
+    <p class="photo-info">按主题整理的真兵实拍照策展。</p>
+  </div>
+</div>
+{{with .Data}}{{if .Collections}}
+<div class="collection-grid">
+  {{range .Collections}}
+  <a class="collection-card" href="/collections/{{.ID}}">
+    {{if .CoverURL}}<img class="collection-cover" src="{{.CoverURL}}" alt="{{.Title}}" loading="lazy">{{else}}<span class="collection-cover photo-thumb-empty"></span>{{end}}
+    <span class="collection-meta">
+      <span class="photo-title">{{.Title}}</span>
+      <span class="photo-sub">{{.PhotoCount}} 张{{if .Description}} · {{.Description}}{{end}}</span>
+    </span>
+  </a>
+  {{end}}
+</div>
+{{else}}
+<p class="empty-note">暂无专题</p>
+{{end}}{{end}}
+{{end}}

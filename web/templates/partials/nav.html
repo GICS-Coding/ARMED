@@ -5,6 +5,10 @@
     <nav class="main-nav" aria-label="后台导航">
       <a href="/admin" class="{{if eq .Section "admin/dashboard"}}active{{end}}">概览</a>
       <a href="/admin/review" class="{{if eq .Section "admin/review"}}active{{end}}">审核队列</a>
+      <a href="/admin/revisions" class="{{if eq .Section "admin/revisions"}}active{{end}}">修订队列</a>
+      <a href="/admin/reports" class="{{if eq .Section "admin/reports"}}active{{end}}">举报</a>
+      <a href="/admin/downloads" class="{{if eq .Section "admin/downloads"}}active{{end}}">下载</a>
+      <a href="/admin/collections" class="{{if eq .Section "admin/collections"}}active{{end}}">专题</a>
       <a href="/admin/photos" class="{{if eq .Section "admin/photos"}}active{{end}}">照片库</a>
       <a href="/admin/items" class="{{if eq .Section "admin/items"}}active{{end}}">单品库</a>
       <a href="/admin/sources" class="{{if eq .Section "admin/sources"}}active{{end}}">来源卡</a>

@@ -1,6 +1,7 @@
 {{define "content"}}
+{{with .Data}}
 <form class="search-form search-form-compact" action="/search" method="get" role="search">
-  <input class="search-input" type="search" name="q" value="{{if .Data}}{{.Data.Query}}{{end}}" placeholder="搜索" aria-label="搜索图库" autocomplete="off" autofocus>
+  <input class="search-input" type="search" name="q" value="{{.Filter.Query}}" placeholder="搜索照片、单品、型号、场景" aria-label="搜索图库" autocomplete="off" autofocus>
   <button class="search-submit" type="submit" aria-label="搜索">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
       <circle cx="11" cy="11" r="6.5"></circle>
@@ -9,5 +10,64 @@
   </button>
 </form>
 
-{{template "photo_grid" .}}
+<details class="filter-panel" {{if .Filter.HasFilters}}open{{end}}>
+  <summary>多标签筛选</summary>
+  <form class="filter-grid" action="/search" method="get">
+    <input type="hidden" name="q" value="{{.Filter.Query}}">
+    <div class="field"><label for="country">国别</label><input id="country" name="country" value="{{.Filter.Country}}" placeholder="如 美国"></div>
+    <div class="field"><label for="service_branch">军种</label><input id="service_branch" name="service_branch" value="{{.Filter.ServiceBranch}}" placeholder="如 陆军"></div>
+    <div class="field"><label for="era">年代</label><input id="era" name="era" value="{{.Filter.Era}}" placeholder="如 1990s"></div>
+    <div class="field"><label for="scene">场景</label><input id="scene" name="scene" value="{{.Filter.Scene}}" placeholder="如 沙漠"></div>
+    <div class="field"><label for="category">单品类别</label><input id="category" name="category" value="{{.Filter.Category}}" placeholder="如 头盔"></div>
+    <div class="field"><label for="model">单品型号</label><input id="model" name="model" value="{{.Filter.Model}}" placeholder="如 ACH"></div>
+    <div class="field"><label for="manufacturer">制造商</label><input id="manufacturer" name="manufacturer" value="{{.Filter.Manufacturer}}"></div>
+    <div class="field">
+      <label for="issue_type">公发/商业</label>
+      <select id="issue_type" name="issue_type">
+        <option value="">不限</option>
+        <option value="issue" {{if eq .Filter.IssueType "issue"}}selected{{end}}>公发</option>
+        <option value="commercial" {{if eq .Filter.IssueType "commercial"}}selected{{end}}>商业</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="authenticity">真伪属性</label>
+      <select id="authenticity" name="authenticity">
+        <option value="">不限</option>
+        <option value="genuine" {{if eq .Filter.Authenticity "genuine"}}selected{{end}}>公发正品</option>
+        <option value="commercial_version" {{if eq .Filter.Authenticity "commercial_version"}}selected{{end}}>商业版</option>
+        <option value="replica" {{if eq .Filter.Authenticity "replica"}}selected{{end}}>复刻</option>
+        <option value="prop" {{if eq .Filter.Authenticity "prop"}}selected{{end}}>重演道具</option>
+        <option value="unknown" {{if eq .Filter.Authenticity "unknown"}}selected{{end}}>未知</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="source_type">来源类型</label>
+      <select id="source_type" name="source_type">
+        <option value="">不限</option>
+        <option value="original" {{if eq .Filter.SourceType "original"}}selected{{end}}>原创实拍</option>
+        <option value="public_repost" {{if eq .Filter.SourceType "public_repost"}}selected{{end}}>公开源转载</option>
+        <option value="collection" {{if eq .Filter.SourceType "collection"}}selected{{end}}>收藏品拍摄</option>
+        <option value="replica" {{if eq .Filter.SourceType "replica"}}selected{{end}}>重演复刻</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="trust_level">信任等级</label>
+      <select id="trust_level" name="trust_level">
+        <option value="">不限</option>
+        <option value="official" {{if eq .Filter.TrustLevel "official"}}selected{{end}}>官方</option>
+        <option value="verified" {{if eq .Filter.TrustLevel "verified"}}selected{{end}}>已核验</option>
+        <option value="community" {{if eq .Filter.TrustLevel "community"}}selected{{end}}>社区</option>
+        <option value="unknown" {{if eq .Filter.TrustLevel "unknown"}}selected{{end}}>未知</option>
+      </select>
+    </div>
+    <label class="check-field"><input type="checkbox" name="has_pending" value="1" {{if .Filter.HasPendingBox}}checked{{end}}> 含待考据方框</label>
+    <div class="filter-actions">
+      <button class="btn" type="submit">应用筛选</button>
+      <a class="btn btn-ghost" href="/search">清除</a>
+    </div>
+  </form>
+</details>
+
+{{template "photo_grid" .Photos}}
+{{end}}
 {{end}}

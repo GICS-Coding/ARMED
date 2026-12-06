@@ -16,9 +16,10 @@ func TestRendererBuildsAllPages(t *testing.T) {
 	}
 
 	pages := []string{
-		"home", "search", "plaza", "photo_detail", "login", "favorites", "upload", "edit", "profile", "error",
-		"admin/dashboard", "admin/review", "admin/photos", "admin/items",
-		"admin/sources", "admin/users", "admin/ads",
+		"home", "search", "plaza", "collections", "collection_detail", "photo_detail", "login", "favorites", "upload", "edit", "edit_detail", "profile", "error",
+		"admin/dashboard", "admin/review", "admin/photos", "admin/items", "admin/item_form",
+		"admin/sources", "admin/users", "admin/ads", "admin/revisions", "admin/reports", "admin/downloads",
+		"admin/collections", "admin/collection_form",
 	}
 	for _, page := range pages {
 		var buf bytes.Buffer

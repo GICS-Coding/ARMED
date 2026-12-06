@@ -35,23 +35,32 @@ type pageSpec struct {
 }
 
 var pageSpecs = map[string]pageSpec{
-	"home":            {layout: "layout_public", file: "pages/home.html"},
-	"search":          {layout: "layout_public", file: "pages/search.html"},
-	"plaza":           {layout: "layout_public", file: "pages/plaza.html"},
-	"photo_detail":    {layout: "layout_public", file: "pages/photo_detail.html"},
-	"login":           {layout: "layout_public", file: "pages/login.html"},
-	"favorites":       {layout: "layout_public", file: "pages/favorites.html"},
-	"upload":          {layout: "layout_public", file: "pages/upload.html"},
-	"edit":            {layout: "layout_public", file: "pages/edit.html"},
-	"profile":         {layout: "layout_public", file: "pages/profile.html"},
-	"error":           {layout: "layout_public", file: "pages/error.html"},
-	"admin/dashboard": {layout: "layout_admin", file: "admin/dashboard.html"},
-	"admin/review":    {layout: "layout_admin", file: "admin/review.html"},
-	"admin/photos":    {layout: "layout_admin", file: "admin/photos.html"},
-	"admin/items":     {layout: "layout_admin", file: "admin/items.html"},
-	"admin/sources":   {layout: "layout_admin", file: "admin/sources.html"},
-	"admin/users":     {layout: "layout_admin", file: "admin/users.html"},
-	"admin/ads":       {layout: "layout_admin", file: "admin/ads.html"},
+	"home":                  {layout: "layout_public", file: "pages/home.html"},
+	"search":                {layout: "layout_public", file: "pages/search.html"},
+	"plaza":                 {layout: "layout_public", file: "pages/plaza.html"},
+	"collections":           {layout: "layout_public", file: "pages/collections.html"},
+	"collection_detail":     {layout: "layout_public", file: "pages/collection_detail.html"},
+	"photo_detail":          {layout: "layout_public", file: "pages/photo_detail.html"},
+	"login":                 {layout: "layout_public", file: "pages/login.html"},
+	"favorites":             {layout: "layout_public", file: "pages/favorites.html"},
+	"upload":                {layout: "layout_public", file: "pages/upload.html"},
+	"edit":                  {layout: "layout_public", file: "pages/edit.html"},
+	"edit_detail":           {layout: "layout_public", file: "pages/edit_detail.html"},
+	"profile":               {layout: "layout_public", file: "pages/profile.html"},
+	"error":                 {layout: "layout_public", file: "pages/error.html"},
+	"admin/dashboard":       {layout: "layout_admin", file: "admin/dashboard.html"},
+	"admin/review":          {layout: "layout_admin", file: "admin/review.html"},
+	"admin/photos":          {layout: "layout_admin", file: "admin/photos.html"},
+	"admin/items":           {layout: "layout_admin", file: "admin/items.html"},
+	"admin/item_form":       {layout: "layout_admin", file: "admin/item_form.html"},
+	"admin/sources":         {layout: "layout_admin", file: "admin/sources.html"},
+	"admin/users":           {layout: "layout_admin", file: "admin/users.html"},
+	"admin/ads":             {layout: "layout_admin", file: "admin/ads.html"},
+	"admin/revisions":       {layout: "layout_admin", file: "admin/revisions.html"},
+	"admin/reports":         {layout: "layout_admin", file: "admin/reports.html"},
+	"admin/downloads":       {layout: "layout_admin", file: "admin/downloads.html"},
+	"admin/collections":     {layout: "layout_admin", file: "admin/collections.html"},
+	"admin/collection_form": {layout: "layout_admin", file: "admin/collection_form.html"},
 }
 
 // Renderer 负责加载并渲染页面模板。
@@ -166,5 +175,96 @@ func templateFuncs() template.FuncMap {
 			}
 			return v
 		},
+		"sourceTypeLabel": func(v string) string {
+			switch v {
+			case "original":
+				return "原创实拍"
+			case "public_repost":
+				return "公开源转载"
+			case "collection":
+				return "收藏品拍摄"
+			case "replica":
+				return "重演复刻"
+			}
+			return dash(v)
+		},
+		"trustLabel": func(v string) string {
+			switch v {
+			case "official":
+				return "官方"
+			case "verified":
+				return "已核验"
+			case "community":
+				return "社区"
+			case "unknown":
+				return "未知"
+			}
+			return dash(v)
+		},
+		"reviewLabel": func(v string) string {
+			switch v {
+			case "pending":
+				return "待审核"
+			case "approved":
+				return "已发布"
+			case "rejected":
+				return "已驳回"
+			}
+			return dash(v)
+		},
+		"issueTypeLabel": func(v string) string {
+			switch v {
+			case "issue":
+				return "公发"
+			case "commercial":
+				return "商业"
+			}
+			return dash(v)
+		},
+		"authenticityLabel": func(v string) string {
+			switch v {
+			case "genuine":
+				return "公发正品"
+			case "commercial_version":
+				return "商业版"
+			case "replica":
+				return "复刻"
+			case "prop":
+				return "重演道具"
+			case "unknown":
+				return "未知"
+			}
+			return dash(v)
+		},
+		"researchLabel": func(v string) string {
+			switch v {
+			case "pending":
+				return "待考据"
+			case "confirmed":
+				return "已确认"
+			}
+			return dash(v)
+		},
+		"listLabel": func(v string) string {
+			switch v {
+			case "look_reference":
+				return "造型参考"
+			case "pending_research":
+				return "待考据"
+			case "comparison":
+				return "对比候选"
+			}
+			return dash(v)
+		},
+		"listNames": func() []string {
+			return []string{"look_reference", "pending_research", "comparison"}
+		},
 	}
+}
+
+func dash(v string) string {
+	if v == "" {
+		return "—"
+	}
+	return v
 }

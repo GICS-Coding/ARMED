@@ -1,0 +1,48 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">ITEMS</p>
+    <h1>{{if .Data}}{{if .Data.IsNew}}新增单品{{else}}编辑单品{{end}}{{else}}单品{{end}}</h1>
+  </div>
+  <a class="btn btn-ghost" href="/admin/items">返回列表</a>
+</div>
+
+{{with .Data}}{{with .Item}}
+<form class="auth-form" method="post" action="{{if $.Data.IsNew}}/admin/items{{else}}/admin/items/{{.ID}}{{end}}">
+  <div class="form-grid">
+    <div class="field field-wide"><label for="name">名称</label><input id="name" name="name" value="{{.Name}}" maxlength="255" required></div>
+    <div class="field"><label for="category">类别</label><input id="category" name="category" value="{{.Category}}" maxlength="100" required placeholder="如 头盔"></div>
+    <div class="field"><label for="model">型号</label><input id="model" name="model" value="{{.ModelName}}" maxlength="255"></div>
+    <div class="field"><label for="manufacturer">制造商</label><input id="manufacturer" name="manufacturer" value="{{.Manufacturer}}" maxlength="255"></div>
+    <div class="field"><label for="purchaser">采购方</label><input id="purchaser" name="purchaser" value="{{.Purchaser}}" maxlength="255"></div>
+    <div class="field"><label for="country">国别</label><input id="country" name="country" value="{{.Country}}" maxlength="100"></div>
+    <div class="field"><label for="era">年代</label><input id="era" name="era" value="{{.Era}}" maxlength="100"></div>
+    <div class="field">
+      <label for="issue_type">公发/商业</label>
+      <select id="issue_type" name="issue_type">
+        <option value="issue" {{if eq .IssueType "issue"}}selected{{end}}>公发</option>
+        <option value="commercial" {{if eq .IssueType "commercial"}}selected{{end}}>商业</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="authenticity">真伪属性</label>
+      <select id="authenticity" name="authenticity">
+        <option value="genuine" {{if eq .Authenticity "genuine"}}selected{{end}}>公发正品</option>
+        <option value="commercial_version" {{if eq .Authenticity "commercial_version"}}selected{{end}}>商业版</option>
+        <option value="replica" {{if eq .Authenticity "replica"}}selected{{end}}>复刻</option>
+        <option value="prop" {{if eq .Authenticity "prop"}}selected{{end}}>重演道具</option>
+        <option value="unknown" {{if eq .Authenticity "unknown"}}selected{{end}}>未知</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="research_status">考据状态</label>
+      <select id="research_status" name="research_status">
+        <option value="pending" {{if eq .ResearchStatus "pending"}}selected{{end}}>待考据</option>
+        <option value="confirmed" {{if eq .ResearchStatus "confirmed"}}selected{{end}}>已确认</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-actions"><button class="btn" type="submit">保存</button></div>
+</form>
+{{end}}{{end}}
+{{end}}
